@@ -315,7 +315,7 @@ jobs:
           dup=$(ls files | tr 'A-Z' 'a-z' | sort | uniq -d)
           [ -z "$dup" ] || { echo "names that differ only by case: $dup"; exit 1; }
           n=$(ls files | wc -l)
-          [ "$n" -eq 10 ] || { echo "expected 10 files, found $n"; exit 1; }
+          [ "$n" -eq 12 ] || { echo "expected 12 files, found $n"; exit 1; }
 
   release:
     name: create the GitHub release
