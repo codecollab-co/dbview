@@ -54,7 +54,9 @@ const probeJS = `(function () {
       BigInt: "BigInt" in window, randomUUID: !!(window.crypto && window.crypto.randomUUID), clipboard: !!navigator.clipboard, arrayAt: !!Array.prototype.at, hasOwn: !!Object.hasOwn};
     var missing = Object.keys(has).filter(function (k) { return !has[k] });
     post("` + selfTestPath + `", {step: "apis", missing: missing, platform: navigator.platform, ua: navigator.userAgent});
-    press(","); await wait(1200); shot("settings");
+    press(","); await wait(1200);
+    for (var i = 0; i < 20 && !document.querySelector('[role="dialog"]'); i++) await wait(300); // a slow machine loads the settings chunk late
+    await wait(600); shot("settings");
     document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); window.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); await wait(600);
     press("k"); await wait(1200); shot("palette");
     window.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true})); await wait(600);
