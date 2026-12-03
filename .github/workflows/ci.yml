@@ -17,7 +17,7 @@ jobs:
   backend:
     name: backend (vet, lint, race tests, real PostgreSQL and MySQL)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     services:
       postgres:
         image: postgres:18
@@ -73,9 +73,9 @@ jobs:
           docker restart "$pg"
           until docker exec "$pg" pg_isready -U postgres -d appdb; do sleep 1; done
       # The stress and bridge tests measure timing (cancel, kill, restart) and fail on a loaded 2-core runner when other packages
-      # run beside them, so they run alone, one package at a time, after everything else.
+      # run beside them, so they run alone, one package at a time, after everything else; the rest runs two packages at a time (the runner has 2 cores).
       - name: tests with the race detector
-        run: go test -race -count=1 -timeout 20m $(go list ./... | grep -v -E '/tests/(stress|jdbc)$')
+        run: go test -race -count=1 -p 2 -timeout 35m $(go list ./... | grep -v -E '/tests/(stress|jdbc)$')
       - name: timing-sensitive tests, one at a time
         run: go test -race -count=1 -p 1 -timeout 15m ./tests/stress ./tests/jdbc
 
