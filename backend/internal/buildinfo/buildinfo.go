@@ -6,7 +6,7 @@ import "runtime/debug"
 
 // Set at link time; the defaults apply to a plain `go build`.
 var (
-	Version = "0.0.0-dev"
+	Version = "2.1.0"
 	Commit  = ""
 	Date    = ""
 )
