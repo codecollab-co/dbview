@@ -9,6 +9,7 @@ import (
 var (
 	historyTime = regexp.MustCompile(`\d{4}-\d\d-\d\d \d\d:\d\d:\d\d`)
 	historyMs   = regexp.MustCompile(`(?m)^(\S+ +\S+ +\S+ +\S+ +)\d+( )`)
+	historyGap  = regexp.MustCompile(` {2,}`) // the table is padded to its widest cell, and the milliseconds differ per machine
 )
 
 // `ddl apply` writes the statements it runs to the same history as `sql query`.
@@ -32,5 +33,6 @@ func TestDDLApplyIsRecordedInTheHistory(t *testing.T) {
 	}
 	out = historyTime.ReplaceAllString(out, "<time>")
 	out = historyMs.ReplaceAllString(out, "${1}0${2}")
+	out = historyGap.ReplaceAllString(out, "  ")
 	golden(t, "ddl_apply_history_human", out)
 }
