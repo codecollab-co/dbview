@@ -49,7 +49,7 @@ MYSQL_PORT := 55434
 MYSQL_PASS := p@ss w/rd:1
 mysql-up:
 	-docker rm -f $(MYSQL_NAME) >/dev/null 2>&1
-	docker run -d --name $(MYSQL_NAME) -e MYSQL_ROOT_PASSWORD='$(MYSQL_PASS)' -e MYSQL_DATABASE=appdb -p 127.0.0.1:$(MYSQL_PORT):3306 mysql:8.0 >/dev/null
+	docker run -d --name $(MYSQL_NAME) -e MYSQL_ROOT_PASSWORD='$(MYSQL_PASS)' -e MYSQL_DATABASE=appdb -p 127.0.0.1:$(MYSQL_PORT):3306 mysql:8.0 --skip-log-bin >/dev/null
 	@until docker exec $(MYSQL_NAME) mysql -h127.0.0.1 -uroot -p'$(MYSQL_PASS)' appdb -e 'select 1' >/dev/null 2>&1; do sleep 2; done; echo "mysql ready on $(MYSQL_PORT)"
 mysql-down:
 	-docker rm -f $(MYSQL_NAME)
