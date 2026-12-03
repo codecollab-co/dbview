@@ -2,7 +2,7 @@
 
 A fast, lightweight desktop database client with built-in AI, a terminal, and cloud tunnels.
 
-Status: working, tested, not yet released. The desktop app (macOS), the command line tool and the web build run over one Go core.
+Status: version 2.1.0, working and tested on macOS; Windows and Linux builds are compiled and self-tested on CI. The desktop app (macOS), the command line tool and the web build run over one Go core.
 
 What it does:
 - Connects to PostgreSQL, MySQL, MariaDB, SQLite, SQL Server and Oracle, with SSH and cloud tunnels.
@@ -19,6 +19,17 @@ What is not proven yet: the desktop window by hand (menus, Cmd+Q), a real driver
 - `_architecture_docs/` how the system is structured
 - `_design_docs/` detailed designs, API, UI
 - `_plan_docs/` feature list, build plan, test plan, parity check
+
+## Download
+
+Ready-made builds for 2.1.0 and later are on the [Releases page](https://github.com/codecollab-co/dbview/releases). Each release lists a `SHA256SUMS` file.
+
+- macOS: `DBView-<version>-macos-arm64.dmg` (Apple Silicon) or `-macos-amd64.dmg` (Intel), also as `.zip`. Ad-hoc signed, not notarized: right-click the app, Open, or run `xattr -d com.apple.quarantine /Applications/DBView.app`.
+- Windows: `DBView-<version>-windows-amd64.zip`. Not signed: SmartScreen shows "More info", then "Run anyway". Needs the Edge WebView2 runtime.
+- Linux: `DBView-<version>-linux-amd64.tar.gz` or `-linux-arm64.tar.gz`. Needs GTK 4, WebKitGTK 6.0 and a keyring service (libsecret).
+- Command line only: `dbview-<version>-<os>-<arch>.tar.gz` (`.zip` on Windows).
+
+SQL Server and Oracle need Java 17 or newer at run time; the bridge jar is in every archive. The Windows and Linux builds are checked on CI runners, not yet by hand on real machines.
 
 ## Install and first run (macOS, from source)
 

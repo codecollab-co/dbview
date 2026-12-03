@@ -15,8 +15,10 @@ ok() { printf '  ok    %s\n' "$1"; }
 bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
 check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 
+# macOS has no `timeout` unless coreutils is installed (Homebrew names it gtimeout).
+TIMEOUT=(); for t in timeout gtimeout; do command -v $t >/dev/null && { TIMEOUT=($t 90); break; }; done
 [ -d "$APP" ] || { echo "no bundle at $APP: run make package first" >&2; exit 1; }
-VERSION=$(sed -n 's/^[[:space:]]*Version = "\(.*\)".*/\1/p' backend/internal/buildinfo/buildinfo.go | head -1)
+VERSION=${VERSION:-$(sed -n 's/^[[:space:]]*Version = "\(.*\)".*/\1/p' backend/internal/buildinfo/buildinfo.go | head -1)}
 CONFIG_ID=$(sed -n 's/^[[:space:]]*productIdentifier: "\(.*\)".*/\1/p' build/config.yml)
 
 echo "contents"
@@ -50,7 +52,7 @@ rm -rf "$THROW"
 if [ $LAUNCH = 1 ]; then
   echo "launch (hidden window, DBVIEW_SELFTEST=1, throwaway DBVIEW_HOME; takes about 30 s)"
   HOME_DIR=$(mktemp -d)
-  DBVIEW_HOME=$HOME_DIR DBVIEW_SELFTEST=1 timeout 90 "$MACOS/dbview-app" >"$HOME_DIR/stdout.txt" 2>&1
+  DBVIEW_HOME=$HOME_DIR DBVIEW_SELFTEST=1 ${TIMEOUT[@]+"${TIMEOUT[@]}"} "$MACOS/dbview-app" >"$HOME_DIR/stdout.txt" 2>&1
   code=$?
   LOG=$HOME_DIR/logs/dbview.log
   check "the app exited cleanly (status $code)" "[ $code -eq 0 ]"

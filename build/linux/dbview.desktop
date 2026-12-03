@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DBView
+Comment=Database client for PostgreSQL, MySQL, MariaDB, SQLite, SQL Server and Oracle
+Exec=dbview-app
+Icon=dbview
+Categories=Development;Database;
+Terminal=false

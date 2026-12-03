@@ -16,7 +16,8 @@ APP=$ROOT/$BIN_DIR/$APP_NAME.app
 ARCH=${ARCH:-$(go env GOARCH)}
 
 [ "$(uname -s)" = Darwin ] || { echo "package.sh builds the macOS app and must run on a Mac" >&2; exit 1; }
-VERSION=$(sed -n 's/^[[:space:]]*Version = "\(.*\)".*/\1/p' backend/internal/buildinfo/buildinfo.go | head -1)
+# VERSION in the environment (the release workflow passes the tag without its v) wins over buildinfo.go.
+VERSION=${VERSION:-$(sed -n 's/^[[:space:]]*Version = "\(.*\)".*/\1/p' backend/internal/buildinfo/buildinfo.go | head -1)}
 [ -n "$VERSION" ] || { echo "could not read Version from backend/internal/buildinfo/buildinfo.go" >&2; exit 1; }
 COMMIT=$(git rev-parse --short=12 HEAD 2>/dev/null || true)
 DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)

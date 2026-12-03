@@ -1,0 +1,322 @@
+# Builds the downloads for Windows, macOS and Linux and attaches them to a GitHub release.
+#   push of a tag v*            builds everything, verifies it, then creates the release
+#   workflow_dispatch           dry_run=true (default): builds and verifies, uploads workflow artifacts, never creates a release
+#                               dry_run=false: also creates the release for v<version of backend/internal/buildinfo>
+# Each job verifies what it built on its own runner and writes the result to its job summary.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and verify only; never create a release
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  LDFLAGS_PKG: github.com/codecollab-co/dbview/internal/buildinfo
+
+jobs:
+  meta:
+    name: version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      commit: ${{ steps.v.outputs.commit }}
+      date: ${{ steps.v.outputs.date }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$REF_TYPE" = tag ]; then
+            version=${REF_NAME#v}
+            publish=true
+          else
+            version=$(sed -n 's/^[[:space:]]*Version = "\(.*\)".*/\1/p' backend/internal/buildinfo/buildinfo.go | head -1)
+            publish=false; [ "$DRY_RUN" = false ] && publish=true
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || { echo "bad version '$version'" >&2; exit 1; }
+          {
+            echo "version=$version"
+            echo "tag=v$version"
+            echo "commit=$(git rev-parse --short=12 HEAD)"
+            echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+          echo "### Release build for v$version (publish: $publish)" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---- command line tool only, one archive per target, built natively on its own runner without cgo ----
+  cli:
+    name: cli ${{ matrix.os }}-${{ matrix.arch }}
+    needs: meta
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: darwin, arch: arm64, runner: macos-latest }
+          - { os: darwin, arch: amd64, runner: macos-15-intel }
+          - { os: linux, arch: amd64, runner: ubuntu-24.04 }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+          - { os: windows, arch: amd64, runner: windows-latest }
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-build
+      - name: build the bridge jar
+        run: |
+          [ "${{ matrix.os }}" = windows ] && export JAVA_HOME=$(cygpath -u "$JAVA_HOME")
+          sh backend/bridge/build.sh
+      - name: build (CGO_ENABLED=0)
+        working-directory: backend
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+        run: |
+          ext=""; [ "${{ matrix.os }}" = windows ] && ext=.exe
+          name=dbview-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
+          mkdir -p "../dist/$name"
+          go build -trimpath -ldflags "-s -w -X $LDFLAGS_PKG.Version=$VERSION -X $LDFLAGS_PKG.Commit=${{ needs.meta.outputs.commit }} -X $LDFLAGS_PKG.Date=${{ needs.meta.outputs.date }}" -o "../dist/$name/dbview$ext" ./cmd/dbview
+          cp bridge/build/dbview-bridge.jar ../LICENSE ../NOTICE "../dist/$name/"
+      - name: verify the built CLI
+        run: |
+          ext=""; [ "${{ matrix.os }}" = windows ] && ext=.exe
+          name=dbview-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
+          echo "### CLI archive ${{ matrix.os }}-${{ matrix.arch }} (runner ${{ matrix.runner }}, CGO_ENABLED=0)" >> "$GITHUB_STEP_SUMMARY"
+          scripts/release-verify.sh cli "dist/$name/dbview$ext" "$VERSION"
+      - name: archive
+        run: |
+          name=dbview-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
+          cd dist
+          if [ "${{ matrix.os }}" = windows ]; then 7z a -tzip "$name.zip" "$name" >/dev/null; else tar -czf "$name.tar.gz" "$name"; fi
+          rm -rf "$name"; ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  # ---- macOS app: the ad-hoc signed .app (zip) and a .dmg, built by scripts/package.sh ----
+  macos:
+    name: app macos-${{ matrix.arch }}
+    needs: meta
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, runner: macos-latest }
+          - { arch: amd64, runner: macos-15-intel }
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-build
+      - name: package (frontend, bridge jar, app bundle, ad-hoc signature, disk image)
+        run: scripts/package.sh dmg
+      - name: verify the bundle (scripts/package-check.sh, includes the hidden self-test launch)
+        run: |
+          echo "### macOS ${{ matrix.arch }} bundle (runner ${{ matrix.runner }})" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          scripts/package-check.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          status=${PIPESTATUS[0]}
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: verify the bundled CLI
+        run: scripts/release-verify.sh cli bin/DBView.app/Contents/MacOS/dbview "$VERSION"
+      - name: name the files, check the zip and the disk image
+        run: |
+          mkdir dist
+          base=DBView-$VERSION-macos-$ARCH
+          ditto -c -k --keepParent bin/DBView.app "dist/$base.zip"
+          cp "bin/DBView-$VERSION-$ARCH.dmg" "dist/$base.dmg"
+          {
+            echo "#### Archives"
+            T=$(mktemp -d)
+            ditto -x -k "dist/$base.zip" "$T/zip"
+            if codesign --verify --deep --strict "$T/zip/DBView.app"; then echo "- PASS: the extracted zip keeps a valid signature"; else echo "- FAIL: zip signature"; exit 1; fi
+            hdiutil attach -nobrowse -readonly -mountpoint "$T/dmg" "dist/$base.dmg" >/dev/null
+            if codesign --verify --deep --strict "$T/dmg/DBView.app" && [ -L "$T/dmg/Applications" ]; then echo "- PASS: the disk image holds a validly signed DBView.app and an Applications link"; else echo "- FAIL: dmg contents"; hdiutil detach "$T/dmg" >/dev/null; exit 1; fi
+            hdiutil detach "$T/dmg" >/dev/null
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-macos-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  # ---- Linux app: GTK 4 + WebKitGTK 6.0 (Wails v3 default) ----
+  linux:
+    name: app linux-${{ matrix.arch }}
+    needs: meta
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-build
+      - name: system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libsoup-3.0-dev \
+            xvfb dbus-x11 libgl1-mesa-dri
+      - name: frontend and bridge jar
+        run: |
+          (cd frontend && pnpm install --frozen-lockfile && pnpm build)
+          find backend/cmd/dbview-app/web -mindepth 1 ! -name .keep -delete
+          cp -R frontend/dist/. backend/cmd/dbview-app/web/
+          make bridge
+      - name: build the app and the CLI
+        working-directory: backend
+        run: |
+          flags="-s -w -X $LDFLAGS_PKG.Version=$VERSION -X $LDFLAGS_PKG.Commit=${{ needs.meta.outputs.commit }} -X $LDFLAGS_PKG.Date=${{ needs.meta.outputs.date }}"
+          name=DBView-$VERSION-linux-${{ matrix.arch }}
+          mkdir -p "../dist/$name"
+          go build -tags desktop,production -trimpath -ldflags "$flags" -o "../dist/$name/dbview-app" ./cmd/dbview-app
+          CGO_ENABLED=0 go build -trimpath -ldflags "$flags" -o "../dist/$name/dbview" ./cmd/dbview
+          cp bin/dbview-bridge.jar ../LICENSE ../NOTICE "../dist/$name/"
+          cp ../build/linux/README.txt ../build/linux/dbview.desktop "../dist/$name/"
+          cp ../build/appicon.png "../dist/$name/dbview.png"
+      - name: verify the CLI and list the libraries the app links
+        run: |
+          name=DBView-$VERSION-linux-${{ matrix.arch }}
+          echo "### Linux ${{ matrix.arch }} (runner ${{ matrix.runner }})" >> "$GITHUB_STEP_SUMMARY"
+          scripts/release-verify.sh cli "dist/$name/dbview" "$VERSION"
+          if ldd "dist/$name/dbview-app" | grep -q "not found"; then echo "- FAIL: missing shared libraries"; ldd "dist/$name/dbview-app" | grep "not found"; exit 1; fi
+          echo "- PASS: \`ldd dbview-app\` resolves every shared library ($(ldd "dist/$name/dbview-app" | grep -cE 'gtk-4|webkitgtk-6|soup-3') of them GTK 4, WebKitGTK 6.0 or libsoup 3)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: hidden self-test of the desktop app (xvfb, throwaway DBVIEW_HOME)
+        env:
+          WEBKIT_DISABLE_COMPOSITING_MODE: "1"
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          name=DBView-$VERSION-linux-${{ matrix.arch }}
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" scripts/release-verify.sh app "$PWD/dist/$name/dbview-app" "$VERSION"
+      - name: archive
+        run: |
+          name=DBView-$VERSION-linux-${{ matrix.arch }}
+          cd dist && tar -czf "$name.tar.gz" "$name" && tar -tzf "$name.tar.gz" | tee -a "$GITHUB_STEP_SUMMARY" >/dev/null && rm -rf "$name" && ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  # ---- Windows app: windowsgui binary with icon and manifest, WebView2 ----
+  windows:
+    name: app windows-amd64
+    needs: meta
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-build
+      - name: frontend and bridge jar
+        run: |
+          (cd frontend && pnpm install --frozen-lockfile && pnpm build)
+          find backend/cmd/dbview-app/web -mindepth 1 ! -name .keep -delete
+          cp -R frontend/dist/. backend/cmd/dbview-app/web/
+          JAVA_HOME=$(cygpath -u "$JAVA_HOME") sh backend/bridge/build.sh
+      - name: icon and manifest resource (wails3 generate syso)
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+          four="${VERSION%%-*}.0"
+          tmp=$(cygpath -u "$RUNNER_TEMP")
+          cat > "$tmp/info.json" <<EOF
+          {
+            "fixed": { "file_version": "$four", "product_version": "$four" },
+            "info": { "0409": {
+              "FileVersion": "$four", "ProductVersion": "$VERSION", "CompanyName": "DBView",
+              "FileDescription": "DBView database client", "LegalCopyright": "Copyright 2026 DBView contributors",
+              "ProductName": "DBView", "Comments": "https://github.com/codecollab-co/dbview" } }
+          }
+          EOF
+          "$(go env GOPATH)/bin/wails3" generate syso -arch amd64 -icon build/windows/icon.ico -manifest build/windows/wails.exe.manifest \
+            -info "$(cygpath -m "$tmp/info.json")" -out backend/cmd/dbview-app/rsrc_windows_amd64.syso
+          ls -l backend/cmd/dbview-app/*.syso
+      - name: build the app and the CLI
+        working-directory: backend
+        run: |
+          flags="-X $LDFLAGS_PKG.Version=$VERSION -X $LDFLAGS_PKG.Commit=${{ needs.meta.outputs.commit }} -X $LDFLAGS_PKG.Date=${{ needs.meta.outputs.date }}"
+          name=DBView-$VERSION-windows-amd64
+          mkdir -p "../dist/$name"
+          go build -tags desktop,production -trimpath -ldflags "-s -w -H windowsgui $flags" -o "../dist/$name/dbview-app.exe" ./cmd/dbview-app
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w $flags" -o "../dist/$name/dbview.exe" ./cmd/dbview
+          cp bridge/build/dbview-bridge.jar ../LICENSE ../NOTICE "../dist/$name/"
+          cp ../build/windows/README.txt "../dist/$name/"
+      - name: verify the CLI
+        run: |
+          echo "### Windows amd64 (runner windows-latest)" >> "$GITHUB_STEP_SUMMARY"
+          scripts/release-verify.sh cli "dist/DBView-$VERSION-windows-amd64/dbview.exe" "$VERSION"
+      - name: hidden self-test of the desktop app (WebView2, throwaway DBVIEW_HOME)
+        run: scripts/release-verify.sh app "$PWD/dist/DBView-$VERSION-windows-amd64/dbview-app.exe" "$VERSION"
+      - name: archive
+        run: |
+          name=DBView-$VERSION-windows-amd64
+          cd dist && 7z a -tzip "$name.zip" "$name" >/dev/null && 7z l "$name.zip" | tee -a "$GITHUB_STEP_SUMMARY" && rm -rf "$name" && ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-windows-amd64
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: create the GitHub release
+    needs: [meta, cli, macos, linux, windows]
+    if: needs.meta.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.meta.outputs.tag }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: checksums and notes
+        run: |
+          cd files && sha256sum * > SHA256SUMS && cat SHA256SUMS && cd ..
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          sed -e "s|{{TAG}}|$TAG|g" -e "s|{{VERSION}}|$VERSION|g" -e "s|{{RUN_URL}}|$run_url|g" .github/release-notes.md > notes.md
+          { echo; echo '## SHA-256 checksums'; echo; echo '```'; cat files/SHA256SUMS; echo '```'; } >> notes.md
+      - name: create the release
+        run: |
+          pre=""; case "$VERSION" in *-*) pre=--prerelease ;; esac
+          gh release create "$TAG" files/* --target "$GITHUB_SHA" --title "DBView $TAG" --notes-file notes.md $pre

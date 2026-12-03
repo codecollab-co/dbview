@@ -1,0 +1,21 @@
+name: setup-build
+description: Go, Node, pnpm and a JDK at the versions the repository uses (Go from backend/go.mod, Node and pnpm as in ci.yml, JDK 17 as in backend/bridge/build.sh)
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: backend/go.mod
+        cache-dependency-path: backend/go.sum
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 10
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+        cache-dependency-path: frontend/pnpm-lock.yaml
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
