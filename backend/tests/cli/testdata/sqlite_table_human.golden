@@ -1,0 +1,7 @@
+main.cli_golden_items (table)
+
+#  COLUMN  TYPE     NULL   DEFAULT  EXTRA           COMMENT
+1  id      integer  true            auto-increment
+2  name    text     false
+
+primary key: id

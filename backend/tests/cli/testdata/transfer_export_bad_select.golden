@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"Only a statement that reads can be exported: write statements are refused.","detail":"field: sql","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

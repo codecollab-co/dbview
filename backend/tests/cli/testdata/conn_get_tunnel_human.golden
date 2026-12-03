@@ -1,0 +1,13 @@
+id                      00000000-0000-7000-8000-000000000002
+name                    viassh
+type                    postgres
+host                    db.internal:5432
+database                main
+user
+password saved          yes (in the system keychain)
+mode                    read-only
+environment             dev
+tls                     prefer
+option tunnel.kind      ssh
+option tunnel.ssh.host  bastion.example
+option tunnel.ssh.user  jump

@@ -1,0 +1,2 @@
+{"ok":true,"data":{"id":"<id>","kind":"export","title":"Export a query to q.jsonl","connectionId":"<id>","state":"succeeded","progress":{"rows":2,"bytes":44},"artifacts":[{"kind":"output","path":"<dir>/q.jsonl"}],"result":{"path":"<dir>/q.jsonl","rows":2,"bytes":44,"sha256":"d801570da46762a197fa1db7baca8a43b840768b639b860de1f9c3e5adb5b30d"},"createdAt":"<time>","startedAt":"<time>","finishedAt":"<time>","resumable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

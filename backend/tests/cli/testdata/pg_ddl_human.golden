@@ -1,0 +1,5 @@
+CREATE TABLE "public"."cli_golden_items" (
+    "id" integer NOT NULL,
+    "name" text NOT NULL,
+    CONSTRAINT "cli_golden_items_pkey" PRIMARY KEY (id)
+);

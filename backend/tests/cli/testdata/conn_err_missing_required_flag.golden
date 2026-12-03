@@ -1,0 +1,1 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"required flag(s) \"name\" not set","hint":"Run with --help to see the valid commands and flags.","retryable":false},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

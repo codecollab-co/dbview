@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SET @a = 1, @@session.transaction_read_only = 0")

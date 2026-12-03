@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH d AS (MERGE INTO t USING s ON true WHEN MATCHED THEN DELETE RETURNING *) SELECT 1")

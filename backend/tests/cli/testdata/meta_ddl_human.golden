@@ -1,0 +1,5 @@
+CREATE TABLE public.orders (
+    id bigint NOT NULL
+);
+
+CREATE INDEX orders_customer_idx ON public.orders (lower(customer));

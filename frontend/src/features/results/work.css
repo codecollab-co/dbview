@@ -1,0 +1,46 @@
+/* Result toolbar, search bar, column value list. Own class names (rtool-, cfv-) so the global rules of other screens do not reach them. */
+.rtool { gap: var(--s-2); padding: var(--s-2) var(--s-4); flex-wrap: nowrap; overflow: hidden; }
+.rtool .pager { display: flex; align-items: center; gap: var(--s-1); white-space: nowrap; }
+.rtool input.input.pager-page { flex: none; width: 48px; min-width: 0; text-align: center; padding: 0 var(--s-2); }
+.rtool .total { font-variant-numeric: tabular-nums; }
+.rtool-sep { width: 1px; height: 18px; background: var(--border); margin: 0 var(--s-2); flex: none; }
+.rsearch { padding: var(--s-2) var(--s-4); gap: var(--s-2); }
+.rsearch .input { max-width: 320px; }
+.rsearch-chips { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-left: var(--s-3); }
+.rsearch-chips .chip { display: inline-flex; align-items: center; gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-4); border: 1px solid var(--border); border-radius: var(--r-1); font-size: 12px; height: 24px; background: var(--raised); }
+.rsearch-chips .chip .btn.icon { width: 20px; height: 20px; }
+.editnote { font-size: 12px; }
+.rfoot strong { font-weight: 600; margin-right: var(--s-2); color: var(--text); }
+.cfv { position: fixed; z-index: 60; width: 280px; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); background: var(--raised); border: 1px solid var(--border); border-radius: var(--r-2); box-shadow: var(--shadow); }
+.cfv-title { font-size: 12px; }
+.cfv-list { max-height: 260px; overflow: auto; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-1); }
+.cfv-row { display: flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-3); height: 26px; cursor: pointer; }
+.cfv-row:hover { background: var(--selection); }
+.cfv-val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfv-count { font-variant-numeric: tabular-nums; font-size: 12px; }
+.cfv-note { margin: 0; padding: var(--s-3) var(--s-4); font-size: 12px; }
+.cfv-actions { display: flex; align-items: center; gap: var(--s-2); }
+
+/* The whole value of one cell, in a panel beside the grid. */
+.cellpanel { width: 360px; display: flex; flex-direction: column; }
+.cellpanel-body { padding: var(--s-3) var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); min-height: 0; }
+.cellpanel-body pre { flex: 1; min-height: 80px; }
+.cellpanel .rbar { flex-wrap: wrap; }
+.cellpanel .rbar .input { flex: 1; min-width: 0; }
+
+/* A console toolbar stays one row while a transaction is open. */
+.txnbar > * { white-space: nowrap; }
+
+/* Output log of a console that ran several statements */
+.outlog { height: 100%; overflow: auto; }
+.outlog table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.outlog th, .outlog td { padding: var(--s-2) var(--s-4); text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.outlog th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-weight: 600; }
+.outlog th:nth-child(1) { width: 36px; } .outlog th:nth-child(3) { width: 96px; } .outlog th:nth-child(4) { width: 110px; } .outlog th:nth-child(5) { width: 80px; } .outlog th:nth-child(2) { width: 34%; }
+.outlog tbody tr { cursor: pointer; }
+.outlog tbody tr:hover { background: var(--raised); }
+.outlog-sql .btn { max-width: 100%; height: 22px; padding: 0 var(--s-2); font-family: var(--font-mono); font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.outlog-status { font-weight: 600; }
+.outlog-status.failed { color: color-mix(in srgb, var(--danger) 82%, var(--text)); }
+.outlog-status.cancelled, .outlog-status.waiting { color: var(--muted); }
+.outlog-err { color: color-mix(in srgb, var(--danger) 82%, var(--text)); }

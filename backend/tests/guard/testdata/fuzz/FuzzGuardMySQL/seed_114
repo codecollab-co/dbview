@@ -1,0 +1,2 @@
+go test fuzz v1
+string("LOAD DATA INFILE '/etc/passwd' INTO TABLE t")

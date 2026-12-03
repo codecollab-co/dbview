@@ -1,0 +1,2 @@
+{"ok":true,"data":{"chartId":"<id>","columns":[{"name":"n","kind":"other"}],"rows":[[3]],"rowCount":1,"rowLimit":5000,"truncated":false,"asOf":"<time>","durationMs":0,"cached":false,"warnings":[]},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

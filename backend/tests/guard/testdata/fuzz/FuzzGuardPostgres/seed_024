@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT 'DROP TABLE t; DELETE FROM t'")

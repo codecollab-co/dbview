@@ -1,0 +1,2 @@
+DELETE FROM "main"."item" WHERE "id" = 2;
+|stderr|

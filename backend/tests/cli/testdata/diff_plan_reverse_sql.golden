@@ -1,0 +1,39 @@
+-- Create the table old_stuff.
+CREATE TABLE "main"."old_stuff" (
+  "id" INTEGER NOT NULL,
+  PRIMARY KEY ("id")
+);
+
+-- Drop the table posts.
+DROP TABLE IF EXISTS "main"."posts";
+
+-- Stop foreign keys from firing while the table is swapped (this cannot change inside a transaction).
+PRAGMA foreign_keys = OFF;
+
+-- Start the transaction: if any step fails, nothing changes.
+BEGIN;
+
+-- Create the new version of users under a temporary name.
+CREATE TABLE "main"."users__dbview_new" (
+  "id" INTEGER NOT NULL,
+  "email" TEXT NOT NULL,
+  PRIMARY KEY ("id")
+);
+
+-- Copy the rows into the new table.
+INSERT INTO "main"."users__dbview_new" ("id", "email") SELECT "id", "email" FROM "main"."users";
+
+-- Drop the old table.
+DROP TABLE "main"."users";
+
+-- Give the new table the old name.
+ALTER TABLE "main"."users__dbview_new" RENAME TO "users";
+
+-- Make the change permanent.
+COMMIT;
+
+-- Turn foreign keys back on.
+PRAGMA foreign_keys = ON;
+
+-- Drop the view v_posts.
+DROP VIEW IF EXISTS "main"."v_posts";

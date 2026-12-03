@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT SET_CONFIG('transaction_read_only', 'off', false)")

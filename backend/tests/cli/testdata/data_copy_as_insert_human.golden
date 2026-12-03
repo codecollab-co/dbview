@@ -1,0 +1,4 @@
+INSERT INTO "main"."item" ("id", "name", "note", "n") VALUES (1, 'ann', NULL, 9007199254740993);
+INSERT INTO "main"."item" ("id", "name", "note", "n") VALUES (2, 'bob', '', 2);
+INSERT INTO "main"."item" ("id", "name", "note", "n") VALUES (3, 'it''s', 'x', NULL);
+|stderr|

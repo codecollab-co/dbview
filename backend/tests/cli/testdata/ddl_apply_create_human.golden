@@ -1,0 +1,5 @@
+ 1. ok          BEGIN
+ 2. ok          CREATE TABLE "main"."widgets" (
+ 3. ok          CREATE INDEX "main"."ix_label" ON "widgets" ("label")
+ 4. ok          COMMIT
+Applied 2 statement(s).

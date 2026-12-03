@@ -1,0 +1,11 @@
+utf-8, header true, delimiter ",", 1 rows sampled
+#  COLUMN  TYPE     NEW TABLE TYPE  NULLS  SAMPLES
+1  id      int      INTEGER         0      10
+2  name    text     TEXT            0      Cy
+3  score   decimal  NUMERIC         0      3.5
+
+id  name  score
+10  Cy    3.5
+
+The table does not exist. Check the name (a schema goes in --schema or as schema.table), or import with --create to make it.
+|stderr|

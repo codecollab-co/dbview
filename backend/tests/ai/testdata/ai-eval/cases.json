@@ -1,0 +1,182 @@
+[
+ {
+  "id": "q01",
+  "question": "How many customers are there?",
+  "sql": "SELECT COUNT(*) FROM customers",
+  "ordered": false
+ },
+ {
+  "id": "q02",
+  "question": "List the names of customers from Germany.",
+  "sql": "SELECT name FROM customers WHERE country = 'DE'",
+  "ordered": false
+ },
+ {
+  "id": "q03",
+  "question": "What is the most expensive product? Return its name and price.",
+  "sql": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1",
+  "ordered": true
+ },
+ {
+  "id": "q04",
+  "question": "How many orders were cancelled?",
+  "sql": "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'",
+  "ordered": false
+ },
+ {
+  "id": "q05",
+  "question": "List the products that are out of stock.",
+  "sql": "SELECT name FROM products WHERE stock = 0",
+  "ordered": false
+ },
+ {
+  "id": "q06",
+  "question": "Show the number of customers per country.",
+  "sql": "SELECT country, COUNT(*) FROM customers GROUP BY country",
+  "ordered": false
+ },
+ {
+  "id": "q07",
+  "question": "What is the total revenue of paid orders?",
+  "sql": "SELECT SUM(total) FROM orders WHERE status = 'paid'",
+  "ordered": false
+ },
+ {
+  "id": "q08",
+  "question": "Average price of products in each category.",
+  "sql": "SELECT category, AVG(price) FROM products GROUP BY category",
+  "ordered": false
+ },
+ {
+  "id": "q09",
+  "question": "Which customers have never placed an order? Return their names.",
+  "sql": "SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
+  "ordered": false
+ },
+ {
+  "id": "q10",
+  "question": "Names of the top 3 customers by total order value (all statuses), best first.",
+  "sql": "SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id ORDER BY SUM(o.total) DESC, c.id LIMIT 3",
+  "ordered": true
+ },
+ {
+  "id": "q11",
+  "question": "How many orders were placed in each month of 2024? Show month number (1-12) and count.",
+  "sql": "SELECT CAST(strftime('%m', order_date) AS INTEGER) AS month, COUNT(*) FROM orders WHERE order_date LIKE '2024-%' GROUP BY month",
+  "ordered": false
+ },
+ {
+  "id": "q12",
+  "question": "List customer name and the number of orders they placed, only for customers with at least 3 orders.",
+  "sql": "SELECT c.name, COUNT(*) FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id HAVING COUNT(*) >= 3",
+  "ordered": false
+ },
+ {
+  "id": "q13",
+  "question": "List the products that have never been reviewed. Return the product names.",
+  "sql": "SELECT p.name FROM products p WHERE p.id NOT IN (SELECT product_id FROM reviews)",
+  "ordered": false
+ },
+ {
+  "id": "q14",
+  "question": "Total quantity sold per product name, only products that were sold.",
+  "sql": "SELECT p.name, SUM(oi.quantity) FROM products p JOIN order_items oi ON oi.product_id = p.id GROUP BY p.id",
+  "ordered": false
+ },
+ {
+  "id": "q15",
+  "question": "What is the average rating of each product that has reviews? Show product name and average rating.",
+  "sql": "SELECT p.name, AVG(r.rating) FROM products p JOIN reviews r ON r.product_id = p.id GROUP BY p.id",
+  "ordered": false
+ },
+ {
+  "id": "q16",
+  "question": "List the distinct countries of customers who placed at least one paid order.",
+  "sql": "SELECT DISTINCT c.country FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'paid'",
+  "ordered": false
+ },
+ {
+  "id": "q17",
+  "question": "Which category generated the highest revenue from order items (quantity times unit price)? Return only the category.",
+  "sql": "SELECT p.category FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY p.category ORDER BY SUM(oi.quantity * oi.unit_price) DESC LIMIT 1",
+  "ordered": true
+ },
+ {
+  "id": "q18",
+  "question": "Show the id and total of the 5 most recent orders, newest first (break ties by higher id first).",
+  "sql": "SELECT id, total FROM orders ORDER BY order_date DESC, id DESC LIMIT 5",
+  "ordered": true
+ },
+ {
+  "id": "q19",
+  "question": "How many customers signed up in 2023?",
+  "sql": "SELECT COUNT(*) FROM customers WHERE signup_date LIKE '2023-%'",
+  "ordered": false
+ },
+ {
+  "id": "q20",
+  "question": "What percentage of orders are cancelled? Round to one decimal.",
+  "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) FROM orders",
+  "ordered": false
+ },
+ {
+  "id": "q21",
+  "question": "List orders whose total is above the average order total. Return order id only.",
+  "sql": "SELECT id FROM orders WHERE total > (SELECT AVG(total) FROM orders)",
+  "ordered": false
+ },
+ {
+  "id": "q22",
+  "question": "For each customer with orders, show their name and the date of their first order.",
+  "sql": "SELECT c.name, MIN(o.order_date) FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id",
+  "ordered": false
+ },
+ {
+  "id": "q23",
+  "question": "Which products have an average rating of 4 or higher? Return product names.",
+  "sql": "SELECT p.name FROM products p JOIN reviews r ON r.product_id = p.id GROUP BY p.id HAVING AVG(r.rating) >= 4",
+  "ordered": false
+ },
+ {
+  "id": "q24",
+  "question": "How many items (sum of quantity) are in order 7?",
+  "sql": "SELECT COALESCE(SUM(quantity), 0) FROM order_items WHERE order_id = 7",
+  "ordered": false
+ },
+ {
+  "id": "q25",
+  "question": "Customers who reviewed a product they never ordered: return distinct customer names.",
+  "sql": "SELECT DISTINCT c.name FROM reviews r JOIN customers c ON c.id = r.customer_id WHERE NOT EXISTS (SELECT 1 FROM orders o JOIN order_items oi ON oi.order_id = o.id WHERE o.customer_id = r.customer_id AND oi.product_id = r.product_id)",
+  "ordered": false
+ },
+ {
+  "id": "q26",
+  "question": "Rank products by price within their category: show product name, category and rank (1 = most expensive in the category).",
+  "sql": "SELECT name, category, RANK() OVER (PARTITION BY category ORDER BY price DESC) FROM products",
+  "ordered": false
+ },
+ {
+  "id": "q27",
+  "question": "Running total of order totals by order date, ordered by date then id: show id and running total.",
+  "sql": "SELECT id, SUM(total) OVER (ORDER BY order_date, id) FROM orders ORDER BY order_date, id",
+  "ordered": true
+ },
+ {
+  "id": "q28",
+  "question": "List the names of customers whose email domain is example.test and who live in the UK.",
+  "sql": "SELECT name FROM customers WHERE email LIKE '%@example.test' AND country = 'UK'",
+  "ordered": false
+ },
+ {
+  "id": "q29",
+  "question": "What is the difference between the highest and the lowest product price?",
+  "sql": "SELECT MAX(price) - MIN(price) FROM products",
+  "ordered": false
+ },
+ {
+  "id": "q30",
+  "question": "For each order status, show the number of orders and the sum of their totals.",
+  "sql": "SELECT status, COUNT(*), SUM(total) FROM orders GROUP BY status",
+  "ordered": false
+ }
+]

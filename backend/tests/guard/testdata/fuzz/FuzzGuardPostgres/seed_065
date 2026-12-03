@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH d AS (UPDATE t SET a = 1 RETURNING *) SELECT 1")

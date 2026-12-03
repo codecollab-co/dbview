@@ -1,0 +1,1 @@
+{"ok":true,"data":{"statements":[{"index":1,"sql":"SELECT 1","kind":"read","verdict":"allow","executed":true,"columns":[{"position":1,"name":"id","typeName":"int8","kind":"int"}],"rows":[[1]],"rowCount":1,"hasMore":false,"durationMs":7}]},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

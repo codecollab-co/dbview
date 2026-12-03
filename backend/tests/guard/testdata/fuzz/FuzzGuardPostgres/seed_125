@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT U&\"set\\005fconfig\"('transaction_read_only', 'off', false)")

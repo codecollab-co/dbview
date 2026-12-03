@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"The task id is not a valid id","detail":"expected a lower-case UUIDv7","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

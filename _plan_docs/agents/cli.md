@@ -1,0 +1,31 @@
+# Status: cli (agent 3)
+
+## Done
+- Parity run written: `_plan_docs/10-cli-parity-run.md` (every reference command and flag, exit codes, JSON, errors, dry-run, paging, result sets, completions, logs, install, skill). Reference side read from source, not run; rows stay Built.
+- Commands (all under `backend/internal/cli/`): connections (create, update, delete, test of saved or unsaved, `--url`, `--password-stdin`, `--dry-run`, `export`, `import`, `--option key=value`, `--unset-option`, `--tunnel-password-stdin`, `--clear-tunnel-password`; tunnel steps show in `test`), meta (databases, schemas, tables `--search --kind`, table, ddl, search), sql (query with paging flags, `--result-set` for JSON too, `--timeout`, `--dry-run`, `--allow-write --yes`, Ctrl-C = exit 6; count; explain `--analyze`; format), history, queries (list, get, save, delete), settings (get, set, unset), types, version (`-v` too), status (data folder, skills, runtime state), logs (`cli|app`, `-n`, `--follow`, rotation at 1 MiB, no args or SQL logged), completions (bash, zsh, fish, powershell), skill (install, update, uninstall, status). Exit codes 0 to 6; a missing `--yes` is `NEEDS_APPROVAL`, exit 4 (the design said so; the old code gave 2).
+- Attached mode is wired: `Services.Core` is a `runtime.Core`. `app.svc` builds `runtime.Local` over the in-process services, or a `runtime.Client` when `AgentEnv.dialRuntime` finds a runtime (`ErrNotRunning` falls back to headless); `--headless` skips the dial. Commands in `runtime.Core` go through it (types, connections list/get/create/update/delete/test, meta databases/schemas/tables/table, sql query, history list). Others stay in-process on the same data folder (listed in `10-cli-parity-run.md` section 6). I did not edit `runtime*.go`, `mcp*.go`, `approvals.go`, `ai*.go`.
+- Skill: `skill/dbview/` (SKILL.md, 4 references), `skill/CHANGELOG.md`; embedded copy `backend/internal/cli/skillbundle/` made by `go generate ./internal/cli`, a test fails if stale. Install, update, uninstall, status for Claude Code and Codex locations, tested against a temp home (foreign folder, symlink, edited files, `--force --yes` with backup, dry run, `--dir`).
+- Install scripts: `scripts/install-cli.sh` (macOS, Linux), `scripts/install-cli.ps1` (Windows): SHA-256 check, https only, no built-in download address (`--base-url` or `DBVIEW_RELEASE_URL`), `--from` local archive + `--checksums`, optional `--skill`. Checked: `sh -n`, and a local run with a fake archive (ok, bad checksum refused, missing address refused, non-https refused). The PowerShell file was only read (no `pwsh` here), shellcheck is not installed.
+- New thin core code, each in a new file with tests: `core/settings/` (keys `query.limit`, `query.pageSize`, `query.timeout`), `core/query/{saved,count,explain,format}.go`, `core/schema/{ddl,search}.go`, `core/conn/portable.go` (export, import, `TestDraft`, `Prepare`), `store/settings.go`, `store/saved_queries.go`, migration `0010_saved_query.sql`. Surface matrix rows added or amended; parity C09 and C12 set to Built, counts line updated; `_design_docs/08` rewritten to what is built.
+- Tests: `tests/cli` 49 test functions, 71 with subtests, 103 golden files, all pass with `-race` and with `TZ=Asia/Tokyo`. Includes: golden test of every command (fake driver and real store), the whole scenario headless on SQLite and on Docker PostgreSQL 55433 (`DBVIEW_TEST_PG`, skipped when unset; run here: pass), exit-code table, completions for 4 shells, logs (write, rotate, follow, no secrets), no password in any output or log, Ctrl-C with the built binary (SIGINT, exit 6), attached equals headless over 16 commands plus fallback and `--headless`, tunnel options and secret. New tests elsewhere: `tests/query` (format, count, explain, saved), `tests/settings`, `tests/store/saved_queries_test.go`, `tests/conn/portable_test.go`, `tests/schema/ddl_search_test.go`: all pass with `-race`. `go vet` clean; `golangci-lint --build-tags desktop` 0 issues on my packages.
+
+## Open
+- Not built: `app start|stop|restart` (C02), `completions --install`, `mcp restart`, `connections update --group` (no group on `domain.Connection`), `drivers *`, a default release address in the install scripts.
+- The PowerShell script and `skill install` on Windows paths were not run. Keychain is unavailable on headless Linux (`SECRET_UNAVAILABLE`): file-secret fallback is not built.
+- Attached mode: ddl, search, count, explain, format, saved queries, settings, import/export, unsaved test and `--dry-run` checks run in the CLI process; no session cache in the runtime yet.
+- PostgreSQL DDL is rebuilt from columns and the primary key (no indexes or foreign keys); the output says so.
+- `sql format` is a lexer-based layout that fails closed (INTERNAL) if tokens would change; for mssql and oracle connections it uses the generic lexer and is untested.
+- `--password` exists for scripts and warns on stderr. The tunnel prompt for unknown SSH host keys (`tunnel.Access.Trust`) is not wired: the CLI shows the `trust_host_key` error and its fingerprint only.
+- Behaviour pass against the reference CLI still to do (rows stay Built).
+
+## Files touched outside my ownership
+- `backend/internal/app/app.go` (Edit: `Saved *store.SavedQueries` field and line).
+- `backend/cmd/dbview/main.go` (Edits: signal handling, Env paths, `Saved`, `Settings`).
+- New files in `backend/core/` and `backend/store/` (listed above; the core and store have no owner in the charter) and migration `0010`.
+- `backend/internal/cli/root.go` is shared (others added `Agent`, `AI`); my edits were small and anchored.
+- `_plan_docs/04-parity-matrix.md`, `07-surface-matrix.md` (rows), `_design_docs/08` (mine), `~/.claude-failures/dbview.md` (4 lines).
+
+## Needs from other agents
+- orchestrator: add `tests/cli`, `tests/settings`, `tests/query` to the test targets and run `go generate ./internal/cli` in `make check` (a stale-bundle test covers it); the PostgreSQL scenario needs `DBVIEW_TEST_PG`. `go mod tidy`.
+- tunnels: nothing blocking. `Access.Trust` for a TTY prompt is a follow-up in the CLI.
+- app-api: `settings` keys `query.*` use the same `store.Settings` repo as `ui.settings`; keep key names apart.

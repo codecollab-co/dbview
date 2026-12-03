@@ -1,0 +1,8 @@
+<data kind="schema" dialect="sqlite">
+database: shop
+customers(id integer pk, name text null, email text null, password_hash text null)
+orders(id integer pk, customer_id integer fk->customers.id, total integer)
+order_items(id integer pk, order_id integer fk->orders.id, product_id integer fk->products.id, quantity integer)
+products(id integer pk, name text null, price integer)
+</data>
+Request: total per customer

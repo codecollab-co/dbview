@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"The number of rows must be between 1 and 1000000.","detail":"field: rows","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

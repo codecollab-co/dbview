@@ -1,0 +1,1 @@
+{"ok":true,"data":{"ok":true,"steps":[{"name":"connect","ok":true,"durationMs":0},{"name":"ping","ok":true,"durationMs":0},{"name":"server version","ok":true,"durationMs":0,"message":"PostgreSQL X"}],"server":{"product":"PostgreSQL","version":"X"}},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":0}}

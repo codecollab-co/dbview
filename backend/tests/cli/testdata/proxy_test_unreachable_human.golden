@@ -1,0 +1,2 @@
+error [CONN_FAILED]: Cannot reach the proxy at 127.0.0.1:<port> (connection refused). Check the host and port, and that the proxy is running.
+hint: Check proxy.host and proxy.port, or set proxy.mode to off to go direct.

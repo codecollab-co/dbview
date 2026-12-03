@@ -1,0 +1,7 @@
+SELECT
+  a,
+  b
+FROM t
+WHERE a = 1
+  AND b = 'x  y'
+ORDER BY a

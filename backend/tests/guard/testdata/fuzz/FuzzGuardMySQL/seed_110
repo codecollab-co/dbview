@@ -1,0 +1,2 @@
+go test fuzz v1
+string("PREPARE s FROM 'DELETE FROM t'")

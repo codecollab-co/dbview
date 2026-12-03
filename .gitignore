@@ -1,0 +1,24 @@
+# build output
+bin/
+dist/
+frontend/dist/
+backend/cmd/dbview-app/web/*
+!backend/cmd/dbview-app/web/.keep
+backend/bridge/build/
+# dependencies
+node_modules/
+# local data and secrets
+.dbview/
+.dbview-demo/
+*.db
+*.key
+.env*
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+# generated test output
+frontend/dist-*/
+frontend/test-results*/
+frontend/playwright-report/
+*.test

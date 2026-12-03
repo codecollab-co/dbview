@@ -1,0 +1,3 @@
+KIND   SCHEMA  NAME          COLUMN
+table  public  orders
+view   public  order_totals

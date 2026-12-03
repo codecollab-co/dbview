@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH a AS (SELECT 1), b AS (DELETE FROM t RETURNING 1) SELECT * FROM a")

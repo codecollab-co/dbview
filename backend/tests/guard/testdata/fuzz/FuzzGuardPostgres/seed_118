@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SET timezone = 'UTC'; SET default_transaction_read_only = off")

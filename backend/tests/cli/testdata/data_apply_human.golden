@@ -1,0 +1,6 @@
+#  OP      MATCHES  STATUS  SQL
+1  update  1        ok      UPDATE "item" SET "name" = 'Ann "A"', "note" = '' WHERE "id" = 1 AND "name" = 'ann'
+2  insert  -        ok      INSERT INTO "item" ("id", "n", "name") VALUES (4, 9007199254740993, 'dee')
+3  delete  1        ok      DELETE FROM "item" WHERE "id" = 3
+Committed 3 change(s) in one transaction.
+|stderr|

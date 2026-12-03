@@ -1,0 +1,2 @@
+go test fuzz v1
+string("explain (format json, analyze) delete from t")

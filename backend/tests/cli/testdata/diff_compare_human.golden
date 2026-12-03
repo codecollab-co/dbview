@@ -1,0 +1,10 @@
+Source: src (VERSION, schema main, 2 tables)
+Target: dst (VERSION, schema main, 2 tables)
+
+STATUS   KIND   NAME       DETAIL
+removed  table  old_stuff
+added    table  posts
+changed  table  users      added column nick
+added    view   v_posts
+
+2 added, 1 removed, 1 changed, 0 same.

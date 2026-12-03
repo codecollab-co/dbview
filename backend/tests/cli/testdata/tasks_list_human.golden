@@ -1,0 +1,4 @@
+ID                                    KIND    STATE      PROGRESS             TITLE
+<id>  import  failed     0 rows, 0 B (0%)     Import in.csv into person
+<id>  import  succeeded  2 rows, 20 B (100%)  Import in.csv into person
+|stderr|

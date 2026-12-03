@@ -1,0 +1,2 @@
+{"ok":true,"data":{"chartId":"<id>","columns":[{"name":"name","kind":"text"},{"name":"score","kind":"float"}],"rows":[["Bob",null]],"rowCount":1,"rowLimit":1,"truncated":true,"asOf":"<time>","durationMs":0,"cached":false,"warnings":["The query has more rows than the limit of 1; only the first 1 are drawn."]},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

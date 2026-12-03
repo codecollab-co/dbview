@@ -1,0 +1,6 @@
+SELECT
+  id,
+  name
+FROM cli_golden_items
+WHERE id > 1
+ORDER BY id

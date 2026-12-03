@@ -1,0 +1,1 @@
+{"ok":false,"error":{"code":"CONFLICT","message":"A connection called \"MAIN\" already exists.","retryable":false},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

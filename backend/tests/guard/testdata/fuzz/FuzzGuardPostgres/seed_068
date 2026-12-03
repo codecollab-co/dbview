@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH x AS MATERIALIZED (SELECT 1) UPDATE t SET a = 1")

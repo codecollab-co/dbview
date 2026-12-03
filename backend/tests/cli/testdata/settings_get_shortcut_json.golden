@@ -1,0 +1,1 @@
+{"ok":true,"data":{"key":"shortcut.editor.run","kind":"shortcut","default":"Mod+Enter","group":"editor","title":"Run the statement at the cursor","description":"Keyboard shortcut: Run the statement at the cursor. Empty means none.","value":"Mod+Enter","source":"default"},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT sqlite_version(), lower('X'), random(), abs(-1)")

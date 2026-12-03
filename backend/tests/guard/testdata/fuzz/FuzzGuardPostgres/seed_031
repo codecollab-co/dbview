@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT a_e'\\'; DROP TABLE t; --'")

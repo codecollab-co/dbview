@@ -1,0 +1,2 @@
+{"ok":true,"data":{"connection":"main","session":"default","transaction":{"manual":false,"open":false,"aborted":false,"statements":0,"savepoints":[],"idleMs":0,"idleTimeoutMs":900000}},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":0}}
+|stderr|

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH d AS (INSERT INTO t VALUES (1) RETURNING *) SELECT 1")

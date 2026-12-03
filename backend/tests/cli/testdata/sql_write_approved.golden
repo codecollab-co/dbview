@@ -1,0 +1,7 @@
+-- statement 1: UPDATE t SET a=1
+OK, 2 row(s) affected
+
+-- statement 2: SELECT 1
+id
+1
+(1 row(s))

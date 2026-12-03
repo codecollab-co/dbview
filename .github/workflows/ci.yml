@@ -1,0 +1,107 @@
+# CI for DBView. Written to be read, not pushed by the testing agent; the orchestrator decides when it goes live.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend (vet, lint, race tests, real PostgreSQL and MySQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: "p@ss w/rd:1"
+          POSTGRES_DB: appdb
+        ports: ["55433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d appdb" --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: "p@ss w/rd:1"
+          MYSQL_DATABASE: appdb
+        ports: ["55434:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h127.0.0.1 -uroot -p'p@ss w/rd:1'" --health-interval 5s --health-timeout 5s --health-retries 30
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: "p@ss w/rd:1"
+          MARIADB_DATABASE: appdb
+        ports: ["55435:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      DBVIEW_TEST_PG: postgres://postgres:p%40ss%20w%2Frd%3A1@127.0.0.1:55433/appdb
+      DBVIEW_TEST_MYSQL: mysql://root:p%40ss%20w%2Frd%3A1@127.0.0.1:55434/appdb
+      DBVIEW_TEST_MARIADB: mariadb://root:p%40ss%20w%2Frd%3A1@127.0.0.1:55435/appdb
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: vet
+        run: go vet -tags desktop ./...
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          working-directory: backend
+          args: --build-tags desktop
+      - name: tests with the race detector
+        run: go test -race -count=1 -timeout 20m ./...
+
+  guard-fuzz:
+    name: guard fuzz (short)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: fuzz each dialect for 20 seconds
+        run: |
+          for f in FuzzGuardPostgres FuzzGuardMySQL FuzzGuardMariaDB FuzzGuardSQLite FuzzGuardMSSQL FuzzGuardOracle; do
+            go test ./tests/guard -run '^$' -fuzz "^$f\$" -fuzztime 20s
+          done
+
+  frontend:
+    name: frontend (typecheck, lint, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test

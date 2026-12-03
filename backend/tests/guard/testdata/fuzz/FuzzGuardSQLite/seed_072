@@ -1,0 +1,2 @@
+go test fuzz v1
+string("PRAGMA table_info(t); DELETE FROM t")

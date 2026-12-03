@@ -1,0 +1,11 @@
+Plan: drop_table on rw (VERSION), schema main
+Transactional: yes (a failure changes nothing)
+Destructive: YES
+Guard: needs-approval - The statement is a ddl statement and this connection asks before running those.
+Fingerprint: 1cd855904e01c2d1
+
+1. Drop the table widgets.
+   DROP TABLE IF EXISTS "main"."widgets";
+   [destructive] data_loss: The table and everything in it is deleted.
+   [destructive] irreversible: There is no undo; restore from a backup.
+   [info] lock: Takes the database write lock.

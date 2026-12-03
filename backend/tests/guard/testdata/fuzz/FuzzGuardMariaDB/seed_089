@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SET @a = GET_LOCK('x', 1)")

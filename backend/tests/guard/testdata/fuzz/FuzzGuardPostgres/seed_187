@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT count(*) FROM generate_series(1,100000) a, generate_series(1,100000) b")

@@ -1,0 +1,2 @@
+NAME    TYPE      HOST           DATABASE  MODE       ENV  ID                                    GROUP
+second  postgres  db.local:5432  main      read-only  dev  00000000-0000-7000-8000-000000000002

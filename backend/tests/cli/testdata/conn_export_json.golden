@@ -1,0 +1,1 @@
+{"ok":true,"data":{"format":"dbview-connections","version":1,"connections":[{"name":"main","type":"postgres","environment":"dev","mode":"read-only","host":"db.local","port":5432,"database":"main","user":"app","tls":"disable"}]},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

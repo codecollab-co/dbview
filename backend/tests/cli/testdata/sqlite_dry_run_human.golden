@@ -1,0 +1,3 @@
+#  KIND   DECISION  SQL                           REASON
+1  read   allow     SELECT 1
+2  write  block     DELETE FROM cli_golden_items  This connection is read-only and the statement is a write statement.

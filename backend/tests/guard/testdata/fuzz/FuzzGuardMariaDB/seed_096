@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT GET_LOCK('x', 1)")

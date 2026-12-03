@@ -1,0 +1,4 @@
+STEP            RESULT  MS    DETAIL
+connect         ok      1000
+ping            ok      1000
+server version  ok      1000  FakeDB 9.9

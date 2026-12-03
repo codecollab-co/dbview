@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"\"to=3\" is not a variable of this chart.","hint":"Use name=value; the chart's variables: from.","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

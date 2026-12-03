@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT COUNT(*) FROM t a, t b, t c, t d, t e")

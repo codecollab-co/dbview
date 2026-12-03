@@ -1,0 +1,6 @@
+KIND       NAME      TYPE     CONNECTION  ID
+chart      Danger    table    main        <id>
+chart      Scores    bar      main        <id>
+chart      Window    table    main        <id>
+dashboard  Overview  2 tiles              <id>
+|stderr|

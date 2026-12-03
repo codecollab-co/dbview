@@ -1,0 +1,24 @@
+# `wails3 package` runs the `package` task of this file (the repository root is the Wails project root).
+# The work is in scripts/package.sh so that `make package` and `wails3 package` build the same bundle.
+version: '3'
+
+vars:
+  APP_NAME: DBView
+  BIN_DIR: bin
+
+tasks:
+  package:
+    summary: Builds bin/DBView.app for this Mac (ad-hoc signed; SIGN_IDENTITY=... signs with a Developer ID)
+    cmds:
+      - ARCH='{{.ARCH}}' BIN_DIR='{{.BIN_DIR}}' scripts/package.sh app
+
+  package:dmg:
+    summary: Builds the .app and a disk image next to it
+    cmds:
+      - ARCH='{{.ARCH}}' BIN_DIR='{{.BIN_DIR}}' scripts/package.sh dmg
+
+  generate:icons:
+    summary: Re-renders build/appicon.png from build/appicon.svg and writes the .icns and .ico
+    cmds:
+      - node scripts/package-icons.mjs
+      - wails3 generate icons -input build/appicon.png -macfilename build/darwin/icons.icns -windowsfilename build/windows/icon.ico

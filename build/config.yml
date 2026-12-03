@@ -1,0 +1,13 @@
+# Wails v3 build configuration for DBView (read by `wails3 package`, `wails3 dev`).
+# The macOS bundle is assembled by scripts/package.sh through the root Taskfile.yml; the values here are the
+# same ones build/darwin/Info.plist carries, and scripts/package-check.sh fails when the two disagree.
+version: '3'
+
+info:
+  companyName: "DBView"
+  productName: "DBView"
+  productIdentifier: "dev.dbview.app"
+  description: "Database client for PostgreSQL, MySQL, MariaDB, SQLite, SQL Server and Oracle"
+  copyright: "Copyright 2026 DBView contributors"
+  comments: "Built from source"
+  # The version is not set here: it comes from backend/internal/buildinfo (Version) and is written into the bundle.

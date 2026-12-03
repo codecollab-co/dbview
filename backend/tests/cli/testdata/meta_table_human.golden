@@ -1,0 +1,25 @@
+public.orders (table)
+owner app, engine heap, rows ~1200, data 8.0 KiB, indexes 16.0 KiB
+comment: customer orders
+
+#  COLUMN    TYPE     NULL   DEFAULT                   EXTRA                        COMMENT
+1  id        bigint   false  nextval('orders_id_seq')  auto-increment
+2  customer  text     true                                                          who ordered
+3  total     integer  false                            generated stored: (qty * 2)
+
+primary key: id
+
+indexes:
+INDEX                COLUMNS          UNIQUE  PRIMARY  METHOD  WHERE                 INCLUDE  VISIBLE
+orders_pkey          id               true    true     btree
+orders_customer_idx  lower(customer)  false   false    btree   customer IS NOT NULL  total
+
+foreign keys:
+FOREIGN KEY         COLUMNS   REFERENCES               ON UPDATE  ON DELETE  DEFERRABLE
+orders_customer_fk  customer  public.customers (name)  NO ACTION  SET NULL   yes
+
+unique constraints:
+  orders_total_key (total)
+
+check constraints:
+  total_positive (total > 0)

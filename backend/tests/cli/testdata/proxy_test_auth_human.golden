@@ -1,0 +1,2 @@
+error [AUTH_FAILED]: The proxy asks for a user name and password. Enter the proxy user and password.
+hint: Set the user with `dbview settings set proxy.user <name>` and pipe the password into `dbview settings set proxy.password -`.

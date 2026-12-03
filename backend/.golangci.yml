@@ -1,0 +1,50 @@
+version: "2"
+run:
+  tests: true
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - ineffassign
+    - unused
+    - gosec
+    - revive
+    - depguard
+  settings:
+    depguard:
+      rules:
+        core-is-pure:
+          files:
+            - "**/core/**"
+            - "!**/*_test.go"
+          deny:
+            - pkg: "github.com/codecollab-co/dbview/driver/"
+              desc: "core imports the driver port (dbview/driver), never a driver implementation"
+            - pkg: "github.com/codecollab-co/dbview/secret"
+              desc: "core depends on the Secrets port it declares, not on a secret store"
+            - pkg: "github.com/codecollab-co/dbview/store"
+              desc: "core depends on ports, not on the store"
+            - pkg: "github.com/codecollab-co/dbview/tunnel"
+              desc: "core depends on ports, not on tunnels"
+            - pkg: "github.com/codecollab-co/dbview/internal/cli"
+              desc: "core must not import an adapter"
+            - pkg: "github.com/wailsapp"
+              desc: "core must not import the UI shell"
+    revive:
+      rules:
+        - name: exported
+        - name: error-return
+        - name: error-naming
+        - name: if-return
+        - name: increment-decrement
+        - name: var-declaration
+        - name: package-comments
+          disabled: true
+    gosec:
+      excludes:
+        - G104
+formatters:
+  enable:
+    - gofmt

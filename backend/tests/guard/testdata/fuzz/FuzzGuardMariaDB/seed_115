@@ -1,0 +1,2 @@
+go test fuzz v1
+string("LOAD DATA LOCAL INFILE 'x' INTO TABLE t")

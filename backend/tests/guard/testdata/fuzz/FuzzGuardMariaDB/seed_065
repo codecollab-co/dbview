@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT INSERT('abcdef', 2, 3, 'X')")

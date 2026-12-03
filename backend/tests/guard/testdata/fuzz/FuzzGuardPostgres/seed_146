@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT now(), version(), current_setting('server_version'), lower('X')")

@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"NEEDS_APPROVAL","message":"The statement is a write statement and needs an explicit confirmation.","hint":"Run it again with explicit approval (--allow-write --yes).","nextAction":"confirm","risk":"write","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

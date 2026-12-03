@@ -1,0 +1,2 @@
+go test fuzz v1
+string("PRAGMA main.table_info(t)")

@@ -1,0 +1,1 @@
+{"ok":true,"data":{"ok":true,"stage":"ok","message":"Reached files.example.test (HTTP 200) through the proxy 127.0.0.1:<port>.","mode":"manual","proxy":"127.0.0.1:<port>","viaProxy":true,"target":"http://files.example.test/lib.jar","status":200,"durationMs":12},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":36}}

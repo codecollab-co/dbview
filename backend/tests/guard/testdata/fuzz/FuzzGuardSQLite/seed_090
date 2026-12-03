@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT fts3_tokenizer('x', x'00')")

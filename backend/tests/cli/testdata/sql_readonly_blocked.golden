@@ -1,0 +1,2 @@
+error [READONLY_BLOCKED]: This connection is read-only and the statement is a write statement.
+hint: Use a connection in a mode that allows this, or a different connection.

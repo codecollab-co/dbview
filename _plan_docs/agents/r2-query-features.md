@@ -1,0 +1,40 @@
+# Status: r2-query-features (round 2)
+
+## Done
+All 10 gaps are built in the core, the app API and (where named) the CLI. No UI. `make bindings` was not run.
+1. Paged results: `query.CountRows` (own read-only session, no history, cancellable): `auto` counts exactly up to `capRows` (100,000) then returns the planner estimate (PG, MySQL, MariaDB) or `atLeast`; `exact`; `estimate` (`NOT_SUPPORTED` elsewhere). API `QueryService.CountRows` (adds `pageSize`, `lastPage`) and `CancelCount` (by `countId`). `SettingsService.Get/Update` return `pageSizeOptions` (50 to 5000). CLI `sql count --mode auto|exact|estimate --cap N` (without `--mode` the old exact count, unchanged).
+2. `QueryService.GetCellValue`: whole value of a cell, re-read by primary key in 16384-character chunks (PG, MySQL, MariaDB, SQLite), `NOT_SUPPORTED` with the reason when there is no source table, no key, or the key is not in the result; `stale` when the length changed; memory sink up to 16 MiB or file sink (absolute path, existing folder, `O_EXCL`, mode 0600, partial file removed on failure); `debug.FreeOSMemory` after a value over 1 MiB.
+3. Saved queries: `ListSavedQueries` (scope all/connection/global/available), `SaveQuery`, `RenameSavedQuery`, `MoveSavedQuery`, `DeleteQuery`; stored in the app database (survive a restart; tested by restarting the adapter).
+4. Groups: `domain.Group`, `Connection.GroupID/Position`, migration `0300_groups.sql` (colour, collapsed, history index), `store/groups.go`, `core/conn/groups.go` (save, delete, collapse, `MoveItems` for connections and groups with `beforeId`, colour), `Service.Duplicate` (copies the password and the tunnel password). API: `ListGroups`, `SaveGroup`, `DeleteGroup`, `SetGroupCollapsed`, `MoveItems`, `SetConnectionColor`, `DuplicateConnection`, `ConnectionInput.groupId`, `ConnectionView.groupId/position`. CLI: `connections list --group <name|id|none>` (GROUP column appears when any connection is grouped), `connections update --group <name|id|"">`.
+5. `FormatSQL` (by session or type id) and `Explain` (text, plus a tree for PG, MySQL, MariaDB; with `analyze` the text is rendered from the tree so the statement runs once; write + analyze needs `approved`). `sql explain` is unchanged.
+6. History: the duration is the active time (statement start, reading rows the caller asked for) not the time the result stayed open; rows and status were already recorded. `ListHistory` gained `search` (literal LIKE on SQL, connection name, error message), `status`, `kind`, `caller`, `since`, `until`, `cursor` and returns `nextCursor`.
+7. `domain.Column` has `schema`, `table`, `sourceName` (add-only, `omitempty`), filled for a plain single-table SELECT (own lexer; column list from the table metadata); also in the CLI JSON and in `runtime/wire.go`.
+8. `TestConnection` takes `tunnelSecret` (unsaved SSH password); the F8 rule now covers the tunnel (a changed tunnel with a saved tunnel password and no typed one is `INVALID_ARGUMENT`; saving a changed tunnel drops the saved tunnel password); duplicate copies both secrets.
+9. Guard messages (pure code in `core/guard/messages.go`): plain-ASCII text whose first word is not a statement keyword is `SYNTAX_ERROR` "is not recognised as the start of a SQL statement" with the read-only explanation (verdicts unchanged; look-alike or non-ASCII text keeps `READONLY_BLOCKED`); blocked errors carry `detail: "statement: <sql, cut at 500 runes>"` so "Fix with AI" gets the original text.
+10. Settings: 17 editor options (`editor.*`) and the 42 shortcuts (`shortcut.<id>`) as setting keys with kinds bool/float/enum/text/shortcut, validation, canonical bindings (`Mod+Shift+K`), conflicts (same binding, same or global scope; `force` unbinds the other), reset. API `ListShortcuts`, `SetShortcut`, `ResetShortcuts`, `ListEditorSettings`, `SetEditorSetting`, `ResetEditorSettings`. CLI `settings get|set|unset` take every key. `editor.fontSize` and `Settings.editorFontSize` are one value.
+
+Tests (all with `-race`, live PG 55433, MySQL 55434, MariaDB 55435 on my own database `r2_query-features`, dropped at the end; checked):
+- `tests/app`: whole package passes (including `TestZZEveryMethodIsCalled`); new `r2_queryfeatures_test.go`: 4 test functions (SQLite count/cell/format/explain; live PG/MySQL/MariaDB subtests; saved queries, groups, history, shortcuts and editor settings with a restart; tunnel secret and duplicate).
+- `tests/store` 2 new (groups order/move/delete, 14 history filter cases), `tests/settings` 4 new (defaults of 42 shortcuts, bindings, conflicts/force/reset, 17 editor keys), `tests/guard` 2 new (4 dialects), `tests/query` 1 new (source columns, 20 cases), `tests/conn` 2 new, `tests/cli` 3 new test functions with 12 new goldens.
+- `go vet` clean; `golangci-lint run --build-tags desktop` 0 issues on my packages (`store/task.go:210` G202 belongs to another agent). `tests/pg` and `tests/sqlite` pass; `tests/mysql` passes except `TestMetadata`, which hardcodes the database name `appdb` (fails only on my private database name; not a code fault).
+- Docs: `_design_docs/09-e2e-adapter-contract.md` (3.2, 3.4, 3.6, add-only), `_plan_docs/13-user-test-guide.md` sections 3.1, 3.3 and my part of 3.4, parity rows R04, R25, R27, R30, R33, R34, R67, R68 to Built and the counts line recalculated from the table. `~/.claude-failures/dbview.md` 2 lines.
+
+## Open
+- No UI. `make bindings` is needed for the new methods and types (`GroupView`, `SettingsView`, `CountRowsRequest` and so on).
+- `GetCellValue` cannot re-read on SQL Server and Oracle (NOT_SUPPORTED); a binary cell comes back as `\x` hex text; `stale` only notices a changed length.
+- Source columns come from parsing a single-table SELECT: a join, DISTINCT, GROUP BY or a computed column has no source (shortcut noted in `core/query/source.go`). A result read with `SELECT *` plus an expression maps nothing.
+- The estimate depends on server statistics (a table never analysed may estimate 0 or a default).
+- CLI has no `connections group` command and no `queries rename/move`; groups are created through the API only. CLI history still not recorded for the CLI (`cli.Services` has no History field; cli2's note in `r2-ddl.md`).
+- The F8 rule for the tunnel is enforced in the API (`TestConnection`) and on save; the CLI `connections test` was not changed (no typed tunnel secret flag).
+- Colour: any lower-case word is accepted as a swatch name (no fixed list).
+- Not run: real-load timing of `CountRows` on `big_events`, Windows paths for the file sink, SQL Server and Oracle suites.
+
+## Files touched outside my ownership
+- `backend/store/workspace.go` (`ResetAll` also clears `saved_query` and `conn_group`), `backend/runtime/wire.go` (Column source fields, add-only), `backend/internal/app/app.go` (`SavedQueries` field, `WithGroups`), `backend/internal/app/execution.go`, `executions.go`, new `cells.go`, `settings.go`, `internal/app/api/{connection,query,settings}.go` plus new `query_more.go`, `internal/cli/{sql,connections}.go` (only the flags above).
+- `_design_docs/09-e2e-adapter-contract.md`, `_plan_docs/04-parity-matrix.md` (rows and the counts line), `_plan_docs/13-user-test-guide.md` (my sections).
+- `backend/tests/cli/testdata/conn_*`/`sql_json` goldens were not rewritten by me except the new ones; `TestHeadlessScenarioPostgres` needs `DBVIEW_TEST_PG` to use the database `appdb`.
+
+## Needs from other agents
+- Orchestrator: `make bindings`; add the shared scratchpad warning to the team notes (a private env file is safer, as `~/.claude-failures/dbview.md` says).
+- UI wave 2: tree with groups (`ListGroups`, `MoveItems`, `SetGroupCollapsed`), result toolbar (`CountRows`, `pageSizeOptions`, last page), cell viewer (`GetCellValue`), Explain tree, history filters and cursor, saved queries, shortcut and editor settings screens; "Fix with AI" should read `detail` ("statement: ...") of a blocked error.
+- cli2: add a History field to `cli.Services` if CLI history is wanted; `docs/references/commands.md` and the skill text for `--group`, `--mode`, `--cap` and the new settings keys.

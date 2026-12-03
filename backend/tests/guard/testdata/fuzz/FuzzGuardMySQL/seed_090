@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SET @a = BENCHMARK(100000000, MD5('x'))")

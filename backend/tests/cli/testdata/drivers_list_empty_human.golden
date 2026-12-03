@@ -1,0 +1,4 @@
+DRIVER  DATABASE    STATE    JARS  SOURCE
+mssql   SQL Server  missing        download or upload
+oracle  Oracle      missing        download or upload
+folder: <dir>/drivers

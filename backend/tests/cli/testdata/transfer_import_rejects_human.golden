@@ -1,0 +1,7 @@
+Imported 2 of 4 rows (0 skipped as duplicates, 2 bad) [insert]
+Bad rows: <dir>/rejects.csv
+COLUMN     TARGET  TYPE   NULLS  FAILED  EXAMPLE
+Full name  name    text   1      0
+Id         id      int    0      0
+score      score   float  0      1       oops
+|stderr|

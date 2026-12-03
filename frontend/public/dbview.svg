@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- DBView app icon: a database cylinder on the product accent (_design_docs/06-ui-design-system.md: accent #5B9DFF / #1F63E6). Original artwork. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B9DFF"/>
+      <stop offset="1" stop-color="#1F63E6"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M292 330 V694 A220 80 0 0 0 732 694 V330 Z"/></clipPath>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0E1217" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#shadow)"/>
+  <path d="M292 330 V694 A220 80 0 0 0 732 694 V330 Z" fill="#FFFFFF"/>
+  <path d="M292 450 A220 80 0 0 0 732 450 M292 572 A220 80 0 0 0 732 572" fill="none" stroke="#2F70EE" stroke-width="30" clip-path="url(#body)"/>
+  <ellipse cx="512" cy="330" rx="220" ry="80" fill="#E4EEFF"/>
+  <ellipse cx="512" cy="330" rx="150" ry="46" fill="#FFFFFF" opacity="0.9"/>
+</svg>

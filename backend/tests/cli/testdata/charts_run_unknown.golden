@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"NOT_FOUND","message":"No chart is called \"nope\".","hint":"Run `dbview charts list` to see the saved charts.","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

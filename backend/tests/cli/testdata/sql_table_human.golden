@@ -1,0 +1,6 @@
+#  id  name
+1  1   na
+2  2   NULL
+3  3   line1\nline2, "quoted"
+4  4   nd
+(4 row(s) shown; more exist. Raise --limit or use --page-no)

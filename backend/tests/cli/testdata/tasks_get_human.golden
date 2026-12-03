@@ -1,0 +1,6 @@
+Import in.csv into person
+import failed, 0 rows, 0 B (0%)
+error [CONSTRAINT_VIOLATION]: Row 1 cannot be imported: The change breaks a constraint.
+hint: Fix the file, or import with --on-error skip to set bad rows aside in a rejects file.
+Resume with: dbview tasks resume <id>
+|stderr|

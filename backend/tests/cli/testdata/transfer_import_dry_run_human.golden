@@ -1,0 +1,6 @@
+Dry run: would import 2 of 2 rows (0 skipped as duplicates, 0 bad) [insert]
+COLUMN  TARGET  TYPE   NULLS  FAILED  EXAMPLE
+id      id      int    0      0
+name    name    text   0      0
+score   score   float  1      0
+|stderr|

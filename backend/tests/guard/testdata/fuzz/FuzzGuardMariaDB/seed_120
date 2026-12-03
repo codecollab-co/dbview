@@ -1,0 +1,2 @@
+go test fuzz v1
+string("RENAME TABLE a TO b")

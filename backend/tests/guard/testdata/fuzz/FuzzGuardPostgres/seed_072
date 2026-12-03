@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH \"update\" AS (SELECT 1) SELECT * FROM \"update\"")

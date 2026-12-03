@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT MASTER_POS_WAIT('f', 1)")

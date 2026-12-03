@@ -1,0 +1,1 @@
+{"ok":false,"data":{"ok":false,"steps":[{"name":"connect","ok":false,"durationMs":1000,"message":"The server rejected the user name or password."}]},"error":{"code":"AUTH_FAILED","message":"The server rejected the user name or password.","retryable":false},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

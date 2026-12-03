@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT pg_advisory_lock(1)")

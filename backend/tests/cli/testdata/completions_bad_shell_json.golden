@@ -1,0 +1,1 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"unknown shell \"tcsh\"","hint":"Use bash, zsh, fish or powershell.","retryable":false},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

@@ -1,0 +1,1 @@
+{"ok":true,"data":{"id":"00000000-0000-7000-8000-000000000001","name":"main","typeId":"sqlite","environment":"dev","mode":"read-only","host":"","port":0,"database":"<TMP>/golden.db","tls":"disable","position":0,"createdAt":"2026-12-02T10:00:00Z","updatedAt":"2026-12-02T10:00:00Z","hasPassword":false},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

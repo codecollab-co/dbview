@@ -1,0 +1,4 @@
+#  KIND   DECISION        SQL               REASON
+1  read   allow           SELECT 1
+2  write  needs-approval  UPDATE t SET a=1  The statement is a write statement and this connection asks before running those.
+3  admin  needs-approval  VACUUM            The statement is an admin statement and this connection asks before running those.

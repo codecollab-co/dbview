@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT pg_catalog.set_config('transaction_read_only', 'off', false)")

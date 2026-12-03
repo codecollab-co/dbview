@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT U&\"pg\\005fterminate\\005fbackend\"(1)")

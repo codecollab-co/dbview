@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SET default_transaction_read_only TO off")

@@ -1,0 +1,52 @@
+{
+  "format": "dbview-dashboard",
+  "version": 1,
+  "dashboard": {
+    "name": "Overview",
+    "refresh": {
+      "rule": "on_open"
+    },
+    "tiles": [
+      {
+        "kind": "chart",
+        "chart": "c1",
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 4
+      },
+      {
+        "kind": "text",
+        "text": "Hello",
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 1
+      }
+    ]
+  },
+  "charts": [
+    {
+      "key": "c1",
+      "name": "Scores",
+      "connection": "main",
+      "sql": "SELECT name, score FROM person WHERE id >= {{from}} ORDER BY id",
+      "type": "bar",
+      "mapping": {
+        "x": "name",
+        "y": [
+          "score"
+        ]
+      },
+      "options": {},
+      "params": [
+        {
+          "name": "from",
+          "type": "number",
+          "default": 1
+        }
+      ]
+    }
+  ]
+}
+|stderr|

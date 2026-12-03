@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"The date range \"r\" is written FROM..TO, for example 2026-01-01..2026-01-31.","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

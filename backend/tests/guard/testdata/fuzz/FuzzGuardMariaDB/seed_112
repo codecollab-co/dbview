@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SET @q = 'DELETE FROM t'; PREPARE s FROM @q; EXECUTE s")

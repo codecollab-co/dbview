@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT dblink_exec('dbname=x', 'DROP TABLE t')")

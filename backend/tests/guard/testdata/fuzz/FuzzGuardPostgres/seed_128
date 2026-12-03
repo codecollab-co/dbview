@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT U&\"next\\0076al\"('s')")

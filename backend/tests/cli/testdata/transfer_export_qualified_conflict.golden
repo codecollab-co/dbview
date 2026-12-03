@@ -1,0 +1,1 @@
+|stderr|error [INVALID_ARGUMENT]: The table "main.person" names schema "main" but --schema is "other".

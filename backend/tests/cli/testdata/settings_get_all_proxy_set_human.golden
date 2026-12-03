@@ -1,0 +1,28 @@
+KEY                         VALUE                       SOURCE    DESCRIPTION
+query.limit                 1000                        default   Rows kept per statement when a result is streamed.
+query.pageSize              200                         default   Rows per page in paged mode.
+query.timeout               0s                          default   Stop a statement after this long, for example 30s. 0s means no limit.
+txn.idleTimeout             15m0s                       default   Roll back a manual transaction that has run no statement for this long, for example 10m. 0s means never.
+proxy.mode                  manual                      stored    How DBView reaches the internet (driver downloads, AI providers): off goes direct, system follows HTTPS_PROXY, HTTP_PROXY and NO_PROXY, manual uses the host and port below.
+proxy.host                  proxy.corp.example          stored    Host name or address of the HTTP proxy (manual mode).
+proxy.port                  3128                        stored    Port of the HTTP proxy, 1 to 65535 (manual mode); 0 means not set.
+proxy.user                  alice                       stored    User name for a proxy that asks for one. The password is kept in the system keychain.
+proxy.bypass                *.corp.example, 10.0.0.0/8  stored    Hosts reached without the proxy, separated by commas: example.com (and its subdomains), *.example.com, 10.0.0.0/8, an address. localhost and loopback addresses never use the proxy.
+editor.theme                auto                        default   Colours of the editor: auto follows the app theme.
+editor.fontFamily                                       default   Font list for the editor, for example "JetBrains Mono", monospace. Empty uses the default.
+editor.customFont                                       default   A font name tried before the font family.
+editor.fontSize             13                          default   Editor font size in pixels.
+editor.lineHeight           1.6                         default   Line height as a multiple of the font size.
+editor.tabSize              4                           default   Spaces a tab stands for.
+editor.lineNumbers          true                        default   Show line numbers.
+editor.minimap              false                       default   Show the minimap.
+editor.wordWrap             false                       default   Wrap long lines.
+editor.folding              true                        default   Allow folding blocks.
+editor.lineHighlight        line                        default   How the current line is marked.
+editor.keywordCase          upper                       default   Case of keywords that the editor and Format SQL write.
+editor.qualifiedCompletion  false                       default   Complete names with their schema and table.
+editor.continueOnError      false                       default   Keep running the rest of a script when a statement fails.
+editor.tableDdl             hover                       default   When a table name shows its definition.
+editor.acceptKey            enter                       default   Key that accepts the highlighted completion.
+editor.stickyScroll         0                           default   Lines of context kept at the top of the editor; 0 turns it off.
+proxy.password              (stored)                    keychain  Password for the proxy user, kept in the system keychain and never shown. Set it with: printf '%s' "$PASSWORD" | dbview settings set proxy.password -

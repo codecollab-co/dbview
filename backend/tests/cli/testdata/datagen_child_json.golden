@@ -1,0 +1,2 @@
+{"ok":true,"data":{"id":"<id>","kind":"testdata","title":"Generate 30 rows for line","connectionId":"<id>","state":"succeeded","progress":{"rows":30,"bytes":0,"totalRows":30,"percent":100},"artifacts":[],"result":{"rows":30,"written":30,"seed":1,"mode":"insert","columns":["shop_id","n"],"warnings":[]},"createdAt":"<time>","startedAt":"<time>","finishedAt":"<time>","resumable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

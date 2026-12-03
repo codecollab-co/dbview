@@ -1,0 +1,12 @@
+public.cli_golden_items (table)
+owner postgres, engine heap, data 16.0 KiB, indexes 16.0 KiB
+
+#  COLUMN  TYPE     NULL   DEFAULT  EXTRA  COMMENT
+1  id      integer  false
+2  name    text     false
+
+primary key: id
+
+indexes:
+INDEX                  COLUMNS  UNIQUE  PRIMARY  METHOD  WHERE  INCLUDE  VISIBLE
+cli_golden_items_pkey  id       true    true     btree

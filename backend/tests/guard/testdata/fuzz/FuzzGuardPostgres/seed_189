@@ -1,0 +1,2 @@
+go test fuzz v1
+string("CREATE FUNCTION f() RETURNS int BEGIN ATOMIC SELECT 1; SELECT 2; END")

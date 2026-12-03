@@ -1,0 +1,2 @@
+{"ok":true,"data":{"format":"json","rows":3,"hasMore":false,"text":"[\n  {\"id\": 1},\n  {\"id\": 2},\n  {\"id\": 3}\n]"},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":0}}
+|stderr|

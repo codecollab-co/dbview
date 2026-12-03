@@ -1,0 +1,2 @@
+go test fuzz v1
+string("CREATE OR REPLACE FUNCTION f() RETURNS int AS $$ SELECT 1 $$ LANGUAGE sql")

@@ -1,0 +1,1 @@
+{"ok":false,"error":{"code":"NOT_FOUND","message":"The DBView app is not installed.","hint":"dbview-app was not found next to dbview. Build it with `make app`, or set DBVIEW_APP to its path.","nextAction":"install_app","retryable":false},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":0}}

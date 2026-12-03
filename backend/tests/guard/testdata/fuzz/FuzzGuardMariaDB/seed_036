@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT N'a; x', _utf8mb4'b; y', X'41', B'1'")

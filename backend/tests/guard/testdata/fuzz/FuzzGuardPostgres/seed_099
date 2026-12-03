@@ -1,0 +1,2 @@
+go test fuzz v1
+string("EXPLAIN ANALYZE WITH d AS (DELETE FROM t RETURNING 1) SELECT * FROM d")

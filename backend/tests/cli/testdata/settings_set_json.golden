@@ -1,0 +1,1 @@
+{"ok":true,"data":{"key":"query.limit","kind":"int","default":"1000","description":"Rows kept per statement when a result is streamed.","value":"5","source":"stored"},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

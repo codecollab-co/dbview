@@ -1,0 +1,163 @@
+import { expect, test, type Page } from '@playwright/test'
+import { openApp, pgConn, rpc, seed, axeViolations } from './nav-helpers'
+
+test.beforeEach(async ({ request }) => {
+  const r = await request.get('/health')
+  test.skip(!r.ok(), 'the nav e2e adapter is not running')
+  await request.post('/e2e/reset', { data: {} })
+})
+
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'Settings' })
+async function openSettings(page: Page, tab: string): Promise<void> {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await dialog(page).getByRole('tab', { name: tab }).click()
+}
+
+test.describe('settings pages', () => {
+  test('appearance: theme changes at once and the pages are all there', async ({ page, request }) => {
+    await seed(request, pgConn())
+    await openApp(page)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    for (const t of ['Appearance', 'Editor', 'Shortcuts', 'Data', 'About']) await expect(dialog(page).getByRole('tab', { name: t })).toBeVisible()
+    await dialog(page).getByLabel('Theme').selectOption('dark')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    expect(await axeViolations(page, 'dialog')).toEqual([])
+    await dialog(page).getByLabel('Theme').selectOption('light')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    expect(await axeViolations(page, 'dialog')).toEqual([])
+  })
+
+  test('editor: 17 options, a live preview, a refused value shows the core message, reset', async ({ page, request }) => {
+    await openApp(page)
+    await openSettings(page, 'Editor')
+    await expect(page.getByText('17 options')).toBeVisible()
+    const preview = page.getByTestId('editor-preview')
+    await expect(preview).toContainText('SELECT o.id')
+    await dialog(page).getByLabel(/^Keyword case/).selectOption('lower')
+    await expect(preview).toContainText('select o.id')
+    await dialog(page).getByLabel(/^Font size/).fill('20')
+    await dialog(page).getByLabel(/^Font size/).press('Enter')
+    await expect(preview).toHaveCSS('font-size', '20px')
+    await dialog(page).getByLabel(/^Line numbers/).uncheck()
+    await expect(preview.locator('.ep-no')).toHaveCount(0)
+    const stored = await rpc<{ items: { key: string; value: string }[] }>(request, 'SettingsService.ListEditorSettings')
+    expect(stored.items.find((i) => i.key === 'editor.fontSize')?.value).toBe('20')
+    await dialog(page).getByLabel(/^Font size/).fill('999')
+    await dialog(page).getByLabel(/^Font size/).press('Enter')
+    await expect(dialog(page).getByRole('alert').first()).toBeVisible()
+    await dialog(page).getByRole('button', { name: 'Reset all' }).click()
+    await expect(preview).toContainText('SELECT o.id')
+    await expect(preview.locator('.ep-no').first()).toBeVisible()
+    expect(await axeViolations(page, 'dialog')).toEqual([])
+  })
+
+  test('shortcuts: 42 minus the hidden ones, rebind, conflict with replace, remove, reset', async ({ page }) => {
+    await openApp(page)
+    await openSettings(page, 'Shortcuts')
+    const rows = page.getByTestId('shortcut-row')
+    // 42 shortcuts in the core; the ones for features this build lacks are hidden, with a count.
+    await expect(rows.first()).toBeVisible() // the note only exists once the list has loaded
+    const note = page.getByTestId('shortcut-hidden')
+    const hidden = (await note.count()) > 0 ? Number(await note.getAttribute('data-count')) : 0
+    await expect(rows).toHaveCount(42 - hidden)
+    expect(hidden).toBeLessThan(42)
+    const row = (id: string) => page.locator(`[data-testid="shortcut-row"][data-id="${id}"]`)
+    await row('console.new').getByRole('button', { name: /^Change/ }).click()
+    await page.keyboard.press('ControlOrMeta+Alt+Shift+N')
+    await expect(row('console.new')).toContainText('changed')
+    // a conflict names the other command; Cancel keeps both, Replace takes the key
+    await row('console.close').getByRole('button', { name: /^Change/ }).click()
+    await page.keyboard.press('ControlOrMeta+Alt+Shift+N')
+    await expect(page.getByTestId('shortcut-conflict')).toContainText(/New console/)
+    await page.getByTestId('shortcut-conflict').getByRole('button', { name: 'Cancel' }).click()
+    await row('console.close').getByRole('button', { name: /^Change/ }).click()
+    await page.keyboard.press('ControlOrMeta+Alt+Shift+N')
+    await page.getByTestId('shortcut-conflict').getByRole('button', { name: 'Replace' }).click()
+    await expect(row('console.close')).toContainText('changed')
+    await expect(row('console.new')).toContainText('None')
+    await row('console.close').getByRole('button', { name: /^Remove/ }).click()
+    await expect(row('console.close')).toContainText('None')
+    await row('console.close').getByRole('button', { name: /^Reset/ }).click()
+    await expect(row('console.close')).not.toContainText('changed')
+    await dialog(page).getByRole('button', { name: 'Reset all' }).click()
+    await page.getByRole('button', { name: 'Reset all shortcuts' }).click()
+    await expect(page.getByText('changed')).toHaveCount(0)
+    await page.getByLabel('Search shortcuts').fill('zzzz')
+    await expect(page.getByText('No shortcut matches')).toBeVisible()
+  })
+
+  test('a rebound shortcut works app-wide at once, and the old key stops', async ({ page }) => {
+    await openApp(page)
+    await openSettings(page, 'Shortcuts')
+    await page.locator('[data-testid="shortcut-row"][data-id="console.new"]').getByRole('button', { name: /^Change/ }).click()
+    await page.keyboard.press('ControlOrMeta+Alt+Shift+N')
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    const tabs = page.getByRole('tablist', { name: 'Open tabs' }).getByRole('tab')
+    await page.keyboard.press('ControlOrMeta+t')
+    await expect(tabs).toHaveCount(0)
+    await page.keyboard.press('ControlOrMeta+Alt+Shift+n')
+    await expect(tabs).toHaveCount(1)
+    await page.request.post('/rpc/SettingsService.ResetShortcuts', { data: {} })
+  })
+
+  test('chat shortcuts: listed in Settings, shown in the tooltips, working, and the tooltip follows a rebinding; the palette stays on Mod+K', async ({ page }) => {
+    await openApp(page)
+    await openSettings(page, 'Shortcuts')
+    const row = (id: string) => page.locator(`[data-testid="shortcut-row"][data-id="${id}"]`)
+    await expect(row('ai.toggle')).toContainText(/⇧⌘A|Ctrl\+Shift\+A/)
+    await expect(row('ai.newChat')).toContainText(/⇧⌘L|Ctrl\+Shift\+L/)
+    await expect(row('palette')).toContainText(/⌘K|Ctrl\+K/)
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    const aside = page.getByRole('complementary', { name: 'AI assistant' })
+    await expect(aside).toHaveCount(0)
+    await page.keyboard.press('ControlOrMeta+Shift+A')
+    await expect(aside).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Close chat' })).toHaveAttribute('title', /Close chat \((⇧⌘A|Ctrl\+Shift\+A)\)/)
+    await page.keyboard.press('ControlOrMeta+Shift+A')
+    await expect(aside).toHaveCount(0)
+    await page.keyboard.press('ControlOrMeta+Shift+L')
+    await expect(aside).toBeVisible() // a new chat opens the panel
+    await expect(aside.getByRole('button', { name: 'New chat' })).toHaveAttribute('title', /New chat \((⇧⌘L|Ctrl\+Shift\+L)\)/)
+    // a rebinding reaches the tooltip
+    await openSettings(page, 'Shortcuts')
+    await row('ai.newChat').getByRole('button', { name: /^Change/ }).click()
+    await page.keyboard.press('ControlOrMeta+Alt+Shift+J')
+    await dialog(page).getByRole('button', { name: 'Done' }).click()
+    await expect(aside.getByRole('button', { name: 'New chat' })).toHaveAttribute('title', /New chat \(.*J\)/)
+    await page.request.post('/rpc/SettingsService.ResetShortcuts', { data: {} })
+  })
+
+  test('data: rows per page and preview limit save, a bad value is refused', async ({ page, request }) => {
+    await openApp(page)
+    await openSettings(page, 'Data')
+    await dialog(page).getByLabel(/^Rows per page/).fill('500')
+    await dialog(page).getByLabel(/^Rows per page/).blur()
+    await expect.poll(async () => (await rpc<{ defaultPageSize: number }>(request, 'SettingsService.Get')).defaultPageSize).toBe(500)
+    await expect(dialog(page).getByText(/50, 100, 200, 500, 1000, 2000, 5000/)).toBeVisible()
+    await dialog(page).getByLabel(/^Row limit/).fill('2500')
+    await dialog(page).getByLabel(/^Row limit/).blur()
+    await dialog(page).getByLabel(/^Rows per page/).fill('99999')
+    await dialog(page).getByLabel(/^Rows per page/).blur()
+    await expect(dialog(page).getByLabel(/^Rows per page/)).toHaveValue('500') // out of range: back to the saved value
+    await rpc(request, 'SettingsService.Update', { patch: { defaultPageSize: 200 } })
+  })
+
+  test('about shows version, build and data folder', async ({ page }) => {
+    await openApp(page)
+    await openSettings(page, 'About')
+    await expect(page.getByRole('list', { name: 'About DBView' }).or(page.getByLabel('About DBView'))).toContainText('Version')
+    await expect(page.getByLabel('About DBView')).toContainText('Data folder')
+    expect(await axeViolations(page, 'dialog')).toEqual([])
+  })
+
+  test('the settings shortcut and the editor settings shortcut open the right page', async ({ page }) => {
+    await openApp(page)
+    await page.keyboard.press('ControlOrMeta+,')
+    await expect(dialog(page).getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'New console' }).first().click()
+    await page.locator('[data-editor-state="ready"]:visible').waitFor()
+    await page.keyboard.press('ControlOrMeta+Shift+,')
+    await expect(dialog(page).getByRole('tab', { name: 'Editor' })).toHaveAttribute('aria-selected', 'true')
+  })
+})

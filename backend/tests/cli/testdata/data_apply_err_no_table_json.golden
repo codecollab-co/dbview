@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"The change file needs a table.","detail":"field: table","retryable":false},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":0}}
+|stderr|

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("SELECT pg_switch_wal()")

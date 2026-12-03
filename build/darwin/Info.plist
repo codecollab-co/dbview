@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>dbview-app</string>
+	<key>CFBundleIconFile</key>
+	<string>icons</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.dbview.app</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>DBView</string>
+	<key>CFBundleDisplayName</key>
+	<string>DBView</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<!-- The two versions below are replaced by scripts/package.sh with backend/internal/buildinfo Version. -->
+	<key>CFBundleShortVersionString</key>
+	<string>0.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>0.0.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright 2026 DBView contributors</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>DBView connects to the database servers you add, including servers on your local network.</string>
+</dict>
+</plist>

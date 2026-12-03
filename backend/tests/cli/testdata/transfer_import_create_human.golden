@@ -1,0 +1,10 @@
+Imported 2 of 2 rows (0 skipped as duplicates, 0 bad) [insert]
+Created the table:
+CREATE TABLE "made" (
+  "id" INTEGER NOT NULL,
+  "name" TEXT,
+  "score" NUMERIC,
+  PRIMARY KEY ("id")
+)
+warning: The new table has the primary key id: the file has an integer id column with unique values.
+|stderr|

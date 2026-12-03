@@ -1,0 +1,2 @@
+|stderr|error [TASK_FAILED]: 3 statements failed; the others ran.
+hint: The task log lists the failures. Task <id>: dbview tasks log <id>

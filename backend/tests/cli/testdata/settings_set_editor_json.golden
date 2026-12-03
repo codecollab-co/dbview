@@ -1,0 +1,1 @@
+{"ok":true,"data":{"key":"editor.fontSize","kind":"int","default":"13","group":"editor","title":"Font size","description":"Editor font size in pixels.","value":"16","source":"stored"},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

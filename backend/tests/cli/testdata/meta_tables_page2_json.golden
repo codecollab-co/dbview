@@ -1,0 +1,1 @@
+{"ok":true,"data":[{"schema":"public","name":"c","kind":"table"},{"schema":"public","name":"d","kind":"table"}],"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12,"page":{"no":2,"size":2,"total":5,"hasNext":true}}}

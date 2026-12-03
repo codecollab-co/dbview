@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"--map \"nope\" is not file_column=table_column.","detail":"field: map","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

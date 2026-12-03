@@ -1,0 +1,2 @@
+KIND   SCHEMA  NAME    COLUMN
+table  public  orders  customer

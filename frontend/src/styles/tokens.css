@@ -1,0 +1,97 @@
+/* The only file with colour values. Doc: _design_docs/06-ui-design-system.md */
+:root, :root[data-theme="dark"] {
+  --bg: #0E1217; --surface: #151B23; --raised: #1C2430; --border: #2A3441;
+  --text: #E7ECF3; --muted: #9AA7B8; --accent: #5B9DFF; --accent-text: #0B1220;
+  --ok: #3DD68C; --warn: #F2B84B; --danger: #FF6B6B;
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F6F8FB; --surface: #FFFFFF; --raised: #EEF2F7; --border: #D9E0EA;
+  --text: #18212D; --muted: #556275; --accent: #1F63E6; --accent-text: #FFFFFF;
+  --ok: #12805A; --warn: #8F5F00; --danger: #C93C3C;
+  --shadow: 0 8px 24px rgb(24 33 45 / 0.16);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #F6F8FB; --surface: #FFFFFF; --raised: #EEF2F7; --border: #D9E0EA;
+    --text: #18212D; --muted: #556275; --accent: #1F63E6; --accent-text: #FFFFFF;
+    --ok: #12805A; --warn: #8F5F00; --danger: #C93C3C;
+    --shadow: 0 8px 24px rgb(24 33 45 / 0.16);
+    color-scheme: light;
+  }
+}
+:root {
+  --scrim: color-mix(in srgb, var(--bg) 55%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  --swatch-red: #E5484D; --swatch-orange: #F76B15; --swatch-amber: #E5A400; --swatch-green: #30A46C;
+  --swatch-teal: #12A594; --swatch-blue: #3E63DD; --swatch-violet: #8E4EC6; --swatch-pink: #D6409F;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Cantarell, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --r-1: 4px; --r-2: 6px; --r-3: 8px;
+  --s-1: 2px; --s-2: 4px; --s-3: 6px; --s-4: 8px; --s-5: 12px; --s-6: 16px; --s-7: 24px; --s-8: 32px;
+  --row-tree: 24px; --row-grid: 24px;
+}
+
+/* Chart colours (features/dashboards). Checked with the dataviz skill's validate_palette.js against the surfaces above and
+   re-checked by tests/dashboardPalette.test.ts. Slot order is the colour-blind safety: never re-sort or cycle it.
+   --viz-N is the default order, --vizw-N the warm one, --viz-seq-N a one-hue ramp for magnitude (heatmap), --viz-seq-ink-N the text on each step. */
+:root, :root[data-theme="dark"] {
+  --viz-1: #3987e5; --viz-2: #d95926; --viz-3: #199e70; --viz-4: #c98500; --viz-5: #d55181; --viz-6: #0ca30c; --viz-7: #9085e9; --viz-8: #e66767;
+  --vizw-1: #d95926; --vizw-2: #9085e9; --vizw-3: #c98500; --vizw-4: #d55181; --vizw-5: #0ca30c; --vizw-6: #3987e5; --vizw-7: #e66767; --vizw-8: #199e70;
+  --viz-seq-1: #184f95; --viz-seq-2: #256abf; --viz-seq-3: #3987e5; --viz-seq-4: #6da7ec; --viz-seq-5: #b7d3f6;
+  --viz-seq-ink-1: #FFFFFF; --viz-seq-ink-2: #FFFFFF; --viz-seq-ink-3: #0B1220; --viz-seq-ink-4: #0B1220; --viz-seq-ink-5: #0B1220;
+}
+:root[data-theme="light"] {
+  --viz-1: #2a78d6; --viz-2: #eb6834; --viz-3: #1baf7a; --viz-4: #eda100; --viz-5: #e87ba4; --viz-6: #008300; --viz-7: #6250d6; --viz-8: #e34948;
+  --vizw-1: #eb6834; --vizw-2: #6250d6; --vizw-3: #eda100; --vizw-4: #e87ba4; --vizw-5: #008300; --vizw-6: #2a78d6; --vizw-7: #e34948; --vizw-8: #1baf7a;
+  --viz-seq-1: #86b6ef; --viz-seq-2: #4f8fdc; --viz-seq-3: #2468bc; --viz-seq-4: #184f93; --viz-seq-5: #0d366b;
+  --viz-seq-ink-1: #18212D; --viz-seq-ink-2: #18212D; --viz-seq-ink-3: #FFFFFF; --viz-seq-ink-4: #FFFFFF; --viz-seq-ink-5: #FFFFFF;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --viz-1: #2a78d6; --viz-2: #eb6834; --viz-3: #1baf7a; --viz-4: #eda100; --viz-5: #e87ba4; --viz-6: #008300; --viz-7: #6250d6; --viz-8: #e34948;
+    --vizw-1: #eb6834; --vizw-2: #6250d6; --vizw-3: #eda100; --vizw-4: #e87ba4; --vizw-5: #008300; --vizw-6: #2a78d6; --vizw-7: #e34948; --vizw-8: #1baf7a;
+    --viz-seq-1: #86b6ef; --viz-seq-2: #4f8fdc; --viz-seq-3: #2468bc; --viz-seq-4: #184f93; --viz-seq-5: #0d366b;
+    --viz-seq-ink-1: #18212D; --viz-seq-ink-2: #18212D; --viz-seq-ink-3: #FFFFFF; --viz-seq-ink-4: #FFFFFF; --viz-seq-ink-5: #FFFFFF;
+  }
+}
+:root { --viz-grid: var(--border); --viz-axis: color-mix(in srgb, var(--muted) 55%, var(--surface)); }
+
+/* Accent choices (Settings > Appearance). Blue is the default and has no rule. Each pair was checked for 4.5:1 against bg, surface and raised, and for the text on the accent. */
+:root[data-accent="violet"] { --accent: #B49BFF; --accent-text: #0B1220; }
+:root[data-theme="light"][data-accent="violet"] { --accent: #6B3FD4; --accent-text: #FFFFFF; }
+:root[data-accent="teal"] { --accent: #3CCFBD; --accent-text: #0B1220; }
+:root[data-theme="light"][data-accent="teal"] { --accent: #0B7A6D; --accent-text: #FFFFFF; }
+:root[data-accent="green"] { --accent: #46D68E; --accent-text: #0B1220; }
+:root[data-theme="light"][data-accent="green"] { --accent: #13794F; --accent-text: #FFFFFF; }
+:root[data-accent="orange"] { --accent: #FF9B52; --accent-text: #0B1220; }
+:root[data-theme="light"][data-accent="orange"] { --accent: #B24A00; --accent-text: #FFFFFF; }
+:root[data-accent="pink"] { --accent: #FF7DBA; --accent-text: #0B1220; }
+:root[data-theme="light"][data-accent="pink"] { --accent: #B8287F; --accent-text: #FFFFFF; }
+:root[data-accent="red"] { --accent: #FF7C7C; --accent-text: #0B1220; }
+:root[data-theme="light"][data-accent="red"] { --accent: #C4313B; --accent-text: #FFFFFF; }
+:root[data-accent="amber"] { --accent: #F2B84B; --accent-text: #0B1220; }
+:root[data-theme="light"][data-accent="amber"] { --accent: #8A5A00; --accent-text: #FFFFFF; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme])[data-accent="violet"] { --accent: #6B3FD4; --accent-text: #FFFFFF; }
+  :root:not([data-theme])[data-accent="teal"] { --accent: #0B7A6D; --accent-text: #FFFFFF; }
+  :root:not([data-theme])[data-accent="green"] { --accent: #13794F; --accent-text: #FFFFFF; }
+  :root:not([data-theme])[data-accent="orange"] { --accent: #B24A00; --accent-text: #FFFFFF; }
+  :root:not([data-theme])[data-accent="pink"] { --accent: #B8287F; --accent-text: #FFFFFF; }
+  :root:not([data-theme])[data-accent="red"] { --accent: #C4313B; --accent-text: #FFFFFF; }
+  :root:not([data-theme])[data-accent="amber"] { --accent: #8A5A00; --accent-text: #FFFFFF; }
+}
+
+/* Dimmed dark: the dark theme with softer surfaces and text (Settings > Appearance). Set by data-dim on the root, only while the theme is dark. */
+:root[data-dim]:not([data-theme="light"]) {
+  --bg: #171C24; --surface: #1D232C; --raised: #262E39; --border: #36404E;
+  --text: #D3DBE6; --muted: #A3AFBE;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-dim]:not([data-theme]) {
+    --bg: #F6F8FB; --surface: #FFFFFF; --raised: #EEF2F7; --border: #D9E0EA;
+    --text: #18212D; --muted: #556275;
+  }
+}

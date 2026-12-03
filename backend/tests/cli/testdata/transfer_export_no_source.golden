@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"Give either a table or a SELECT statement to export.","detail":"field: table","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

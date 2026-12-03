@@ -1,0 +1,4 @@
+AT (UTC)             CONNECTION  CALLER  STATUS  MS  SQL
+<time>  main        cli     ok      0   DROP TABLE IF EXISTS "main"."doomed"
+<time>  main        cli     ok      0   CREATE TABLE doomed (id INTEGER PRIMARY KEY)
+|stderr|

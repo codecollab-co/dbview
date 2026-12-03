@@ -1,0 +1,21 @@
+Plan: create_table on rw (VERSION), schema main
+Transactional: yes (a failure changes nothing)
+Destructive: no
+Guard: needs-approval - The statement is a ddl statement and this connection asks before running those.
+Fingerprint: 17a713a3c80648fc
+
+1. Start one transaction: if any step fails, nothing changes.
+   BEGIN;
+
+2. Create the table widgets.
+   CREATE TABLE "main"."widgets" (
+     "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+     "label" VARCHAR(30) NOT NULL
+   );
+   [info] lock: A new table: nothing else is locked.
+
+3. Create the index ix_label.
+   CREATE INDEX "main"."ix_label" ON "widgets" ("label");
+
+4. Make the change permanent.
+   COMMIT;

@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"CONFLICT","message":"<dir>/p.csv already exists.","detail":"field: path","hint":"Choose another name, or allow overwriting.","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

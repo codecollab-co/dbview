@@ -1,0 +1,2 @@
+{"ok":false,"error":{"code":"READONLY_BLOCKED","message":"A chart can only read data, and this statement is not a read.","detail":"statement: DELETE FROM person","hint":"Write a SELECT query. Charts never change data.","risk":"write","retryable":false},"meta":{"requestId":"<id>","durationMs":0}}
+|stderr|

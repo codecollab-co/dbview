@@ -1,0 +1,2 @@
+error [NEEDS_APPROVAL]: The statement is a write statement and this connection asks before running those.
+hint: Run it again with explicit approval (--allow-write --yes).

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("ATTACH DATABASE '/tmp/x.db' AS x")

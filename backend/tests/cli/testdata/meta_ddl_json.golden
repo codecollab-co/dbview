@@ -1,0 +1,1 @@
+{"ok":true,"data":{"ref":{"name":"orders","kind":"table"},"sql":"CREATE TABLE public.orders (\n    id bigint NOT NULL\n);\n\nCREATE INDEX orders_customer_idx ON public.orders (lower(customer));","source":"catalog"},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":12}}

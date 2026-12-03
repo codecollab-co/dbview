@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH x AS (SELECT 1) REPLACE INTO t SELECT * FROM x")

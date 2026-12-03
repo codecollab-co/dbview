@@ -1,0 +1,2 @@
+go test fuzz v1
+string("WITH x AS (SELECT 1) SELECT * FROM x INTO OUTFILE '/tmp/x'")

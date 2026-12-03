@@ -1,0 +1,2 @@
+go test fuzz v1
+string("ınsert into t values (1)")

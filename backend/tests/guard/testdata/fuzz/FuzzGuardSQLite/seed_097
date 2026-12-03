@@ -1,0 +1,2 @@
+go test fuzz v1
+string("CREATE TRIGGER x AFTER INSERT ON t BEGIN UPDATE u SET a = 1; END")

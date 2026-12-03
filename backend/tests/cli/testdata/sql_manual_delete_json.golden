@@ -1,0 +1,2 @@
+{"ok":true,"data":{"statements":[{"index":1,"sql":"DELETE FROM item WHERE id = 1","kind":"write","verdict":"allow","reason":"The statement is a write statement and needs an explicit confirmation.","executed":true,"approved":true,"columns":[],"rows":[],"rowCount":0,"hasMore":false,"rowsAffected":1,"durationMs":0}],"connection":"main","session":"default","transaction":{"manual":true,"open":true,"aborted":false,"since":"<x>","statements":1,"savepoints":[],"idleMs":0,"idleTimeoutMs":900000}},"meta":{"requestId":"00000000-0000-7000-8000-000000000001","durationMs":0}}
+|stderr|

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("COPY (SELECT 1) TO STDOUT")

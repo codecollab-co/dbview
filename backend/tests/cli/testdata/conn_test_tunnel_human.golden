@@ -1,0 +1,6 @@
+STEP               RESULT  MS    DETAIL
+tunnel: ssh login  ok      3     bastion.example:22
+tunnel: forward    ok      1     db.internal
+connect            ok      1000
+ping               ok      1000
+server version     ok      1000  FakeDB 9.9

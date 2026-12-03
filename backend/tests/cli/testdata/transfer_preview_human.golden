@@ -1,0 +1,17 @@
+utf-8, header true, delimiter ",", 4 rows sampled
+#  COLUMN     TYPE  NEW TABLE TYPE  NULLS  SAMPLES
+1  Id         int   INTEGER         0      20 | 21 | 22
+2  Full name  text  TEXT            1      Ed | Flo | Gus
+3  score      text  TEXT            0      1 | 2 | oops
+
+Id  Full name  score
+20  Ed         1
+21  NULL       2
+22  Flo        oops
+23  Gus        4
+
+FILE COLUMN  TABLE COLUMN  TYPE     FAILED  EXAMPLE
+Full name    name          text     0
+Id           id            integer  0
+score        score         real     1       oops
+|stderr|

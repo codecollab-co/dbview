@@ -1,0 +1,9 @@
+Reached files.example.test (HTTP 200) through the proxy 127.0.0.1:<port>.
+
+RESULT     ok
+MODE       manual
+PROXY      127.0.0.1:<port>
+VIA PROXY  true
+TARGET     http://files.example.test/lib.jar
+STATUS     200
+MS         12
