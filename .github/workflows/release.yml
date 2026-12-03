@@ -79,6 +79,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-build
+        with:
+          frontend: "false"
       - name: build the bridge jar
         run: |
           [ "${{ matrix.os }}" = windows ] && export JAVA_HOME=$(cygpath -u "$JAVA_HOME")
@@ -187,7 +189,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libsoup-3.0-dev \
-            xvfb dbus-x11 libgl1-mesa-dri
+            xvfb dbus-x11 libgl1-mesa-dri xdg-dbus-proxy bubblewrap
+          # Ubuntu 24.04 blocks the unprivileged user namespaces that WebKit's sandbox (bubblewrap) needs; a desktop session allows them.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: frontend and bridge jar
         run: |
           (cd frontend && pnpm install --frozen-lockfile && pnpm build)
@@ -217,6 +221,7 @@ jobs:
           WEBKIT_DISABLE_COMPOSITING_MODE: "1"
           WEBKIT_DISABLE_DMABUF_RENDERER: "1"
           LIBGL_ALWAYS_SOFTWARE: "1"
+          GTK_A11Y: none
         run: |
           name=DBView-$VERSION-linux-${{ matrix.arch }}
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" scripts/release-verify.sh app "$PWD/dist/$name/dbview-app" "$VERSION"

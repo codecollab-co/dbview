@@ -1,5 +1,9 @@
 name: setup-build
 description: Go, Node, pnpm and a JDK at the versions the repository uses (Go from backend/go.mod, Node and pnpm as in ci.yml, JDK 17 as in backend/bridge/build.sh)
+inputs:
+  frontend:
+    description: Set up Node and pnpm too ("false" for the CLI archives, which embed no UI)
+    default: "true"
 runs:
   using: composite
   steps:
@@ -7,10 +11,12 @@ runs:
       with:
         go-version-file: backend/go.mod
         cache-dependency-path: backend/go.sum
-    - uses: pnpm/action-setup@v4
+    - if: inputs.frontend == 'true'
+      uses: pnpm/action-setup@v4
       with:
         version: 10
-    - uses: actions/setup-node@v4
+    - if: inputs.frontend == 'true'
+      uses: actions/setup-node@v4
       with:
         node-version: 22
         cache: pnpm
