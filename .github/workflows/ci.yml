@@ -64,6 +64,14 @@ jobs:
         run: |
           go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
           "$(go env GOPATH)/bin/golangci-lint" run ./...
+      # The packages run in parallel and each opens sessions; the default max_connections=100 starves them (make pg-up uses 300).
+      - name: more PostgreSQL connections
+        working-directory: .
+        run: |
+          pg=$(docker ps --filter ancestor=postgres:18 -q)
+          docker exec "$pg" psql -U postgres -d appdb -c "ALTER SYSTEM SET max_connections = 300"
+          docker restart "$pg"
+          until docker exec "$pg" pg_isready -U postgres -d appdb; do sleep 1; done
       - name: tests with the race detector
         run: go test -race -count=1 -timeout 20m ./...
 
