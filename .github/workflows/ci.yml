@@ -59,9 +59,11 @@ jobs:
       # The desktop shell (build tag `desktop`) needs GTK and WebKit on Linux, so CI checks the rest; macOS checks the shell.
       - name: vet
         run: go vet ./...
-      - uses: golangci/golangci-lint-action@v6
-        with:
-          working-directory: backend
+      # Built with the runner's Go: the prebuilt binary of the action is older than go.mod's Go version.
+      - name: lint
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          "$(go env GOPATH)/bin/golangci-lint" run ./...
       - name: tests with the race detector
         run: go test -race -count=1 -timeout 20m ./...
 
