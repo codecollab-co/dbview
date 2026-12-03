@@ -56,12 +56,12 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
+      # The desktop shell (build tag `desktop`) needs GTK and WebKit on Linux, so CI checks the rest; macOS checks the shell.
       - name: vet
-        run: go vet -tags desktop ./...
+        run: go vet ./...
       - uses: golangci/golangci-lint-action@v6
         with:
           working-directory: backend
-          args: --build-tags desktop
       - name: tests with the race detector
         run: go test -race -count=1 -timeout 20m ./...
 
