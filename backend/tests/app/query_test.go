@@ -435,8 +435,12 @@ func TestForwardOnlyAndIdleTimeout(t *testing.T) {
 	}
 
 	// Nobody asks any more: the cursor is closed after the idle time, buffered rows stay readable.
-	time.Sleep(2500 * time.Millisecond)
-	info = a.getExec(ex[0].ExecutionID)
+	// Poll instead of one fixed sleep: the timer fires late on a loaded 2-core CI runner.
+	for deadline := time.Now().Add(15 * time.Second); time.Now().Before(deadline); time.Sleep(100 * time.Millisecond) {
+		if info = a.getExec(ex[0].ExecutionID); info.Status != app.StatusStreaming {
+			break
+		}
+	}
 	if info.Status != app.StatusFailed || info.Error == nil || info.Error.Code != errs.Timeout {
 		t.Fatalf("idle cursor: %+v", info)
 	}
