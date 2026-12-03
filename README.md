@@ -27,7 +27,7 @@ Ready-made builds for 2.1.0 and later are on the [Releases page](https://github.
 - macOS: `DBView-<version>-macos-arm64.dmg` (Apple Silicon) or `-macos-amd64.dmg` (Intel), also as `.zip`. Ad-hoc signed, not notarized: right-click the app, Open, or run `xattr -d com.apple.quarantine /Applications/DBView.app`.
 - Windows: `DBView-<version>-windows-amd64.zip`. Not signed: SmartScreen shows "More info", then "Run anyway". Needs the Edge WebView2 runtime.
 - Linux: `DBView-<version>-linux-amd64.tar.gz` or `-linux-arm64.tar.gz`. Needs GTK 4, WebKitGTK 6.0 and a keyring service (libsecret).
-- Command line only: `dbview-<version>-<os>-<arch>.tar.gz` (`.zip` on Windows).
+- Command line only: `dbview-cli-<version>-<os>-<arch>.tar.gz` (`.zip` on Windows).
 
 SQL Server and Oracle need Java 17 or newer at run time; the bridge jar is in every archive. The Windows and Linux builds are checked on CI runners, not yet by hand on real machines.
 

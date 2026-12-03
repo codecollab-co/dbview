@@ -1,5 +1,5 @@
 // Package buildinfo reports the version of the running binary.
-// Release builds set the variables with -ldflags "-X dbview/internal/buildinfo.Version=...".
+// Release builds set the variables with -ldflags "-X github.com/codecollab-co/dbview/internal/buildinfo.Version=...".
 package buildinfo
 
 import "runtime/debug"

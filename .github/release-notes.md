@@ -17,7 +17,7 @@ Known limits:
 | `DBView-{{VERSION}}-macos-amd64.dmg`, `.zip` | The same for Intel Macs |
 | `DBView-{{VERSION}}-windows-amd64.zip` | Desktop app `dbview-app.exe` and `dbview.exe` for 64-bit Windows 10 and 11 |
 | `DBView-{{VERSION}}-linux-amd64.tar.gz`, `-linux-arm64.tar.gz` | Desktop app and `dbview` for Linux, with a menu entry and an icon |
-| `dbview-{{VERSION}}-<os>-<arch>.tar.gz` / `.zip` | The command line tool alone (darwin arm64 and amd64, linux amd64 and arm64, windows amd64); no GTK or WebKit needed |
+| `dbview-cli-{{VERSION}}-<os>-<arch>.tar.gz` / `.zip` | The command line tool alone (darwin arm64 and amd64, linux amd64 and arm64, windows amd64); no GTK or WebKit needed |
 | `SHA256SUMS` | Checksums of every file above |
 
 Every archive carries `dbview-bridge.jar`, the bridge for SQL Server and Oracle. It needs Java 17 or newer, and only when you open one of those two databases.
@@ -30,7 +30,7 @@ Every archive carries `dbview-bridge.jar`, the bridge for SQL Server and Oracle.
 
 **Linux.** Unpack the archive and run `./dbview-app`. It needs GTK 4 and WebKitGTK 6.0 (Ubuntu 24.04 or newer: `sudo apt install libgtk-4-1 libwebkitgtk-6.0-4`) and a keyring service that speaks the Secret Service API (GNOME Keyring or KWallet; libsecret) for saved passwords. `README.txt` in the archive shows how to add a menu entry.
 
-**Command line only.** Unpack `dbview-{{VERSION}}-<os>-<arch>`, put `dbview` on your PATH and run `dbview --help`. On macOS the same quarantine note applies to downloaded binaries.
+**Command line only.** Unpack `dbview-cli-{{VERSION}}-<os>-<arch>`, put `dbview` on your PATH and run `dbview --help`. On macOS the same quarantine note applies to downloaded binaries.
 
 Your data lives in `~/.dbview` (set `DBVIEW_HOME` to use another folder).
 

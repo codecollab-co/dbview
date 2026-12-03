@@ -93,19 +93,19 @@ jobs:
           GOARCH: ${{ matrix.arch }}
         run: |
           ext=""; [ "${{ matrix.os }}" = windows ] && ext=.exe
-          name=dbview-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
+          name=dbview-cli-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
           mkdir -p "../dist/$name"
           go build -trimpath -ldflags "-s -w -X $LDFLAGS_PKG.Version=$VERSION -X $LDFLAGS_PKG.Commit=${{ needs.meta.outputs.commit }} -X $LDFLAGS_PKG.Date=${{ needs.meta.outputs.date }}" -o "../dist/$name/dbview$ext" ./cmd/dbview
           cp bridge/build/dbview-bridge.jar ../LICENSE ../NOTICE "../dist/$name/"
       - name: verify the built CLI
         run: |
           ext=""; [ "${{ matrix.os }}" = windows ] && ext=.exe
-          name=dbview-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
+          name=dbview-cli-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
           echo "### CLI archive ${{ matrix.os }}-${{ matrix.arch }} (runner ${{ matrix.runner }}, CGO_ENABLED=0)" >> "$GITHUB_STEP_SUMMARY"
           scripts/release-verify.sh cli "dist/$name/dbview$ext" "$VERSION"
       - name: archive
         run: |
-          name=dbview-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
+          name=dbview-cli-$VERSION-${{ matrix.os }}-${{ matrix.arch }}
           cd dist
           if [ "${{ matrix.os }}" = windows ]; then 7z a -tzip "$name.zip" "$name" >/dev/null; else tar -czf "$name.tar.gz" "$name"; fi
           rm -rf "$name"; ls -l
@@ -299,9 +299,27 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  names:
+    # GitHub release file names are case-insensitive: "dbview-..." and "DBView-..." collide (v2.1.0 first try). Runs on dry runs too.
+    name: file names are unique
+    needs: [cli, macos, linux, windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: no two names differ only by case, and nothing is missing
+        run: |
+          ls files | sort
+          dup=$(ls files | tr 'A-Z' 'a-z' | sort | uniq -d)
+          [ -z "$dup" ] || { echo "names that differ only by case: $dup"; exit 1; }
+          n=$(ls files | wc -l)
+          [ "$n" -eq 10 ] || { echo "expected 10 files, found $n"; exit 1; }
+
   release:
     name: create the GitHub release
-    needs: [meta, cli, macos, linux, windows]
+    needs: [meta, cli, macos, linux, windows, names]
     if: needs.meta.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     permissions:
