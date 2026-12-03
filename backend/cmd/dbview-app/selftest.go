@@ -43,7 +43,8 @@ const probeJS = `(function () {
       hasRoot: !!document.getElementById("root"), elements: q("*"), buttons: q("button"), dialogs: q('[role="dialog"]'), monaco: q(".monaco-editor"),
       canvas: q("canvas"), text: document.body.innerText.slice(0, 1200)});
   };
-  var press = function (key, shift) { window.dispatchEvent(new KeyboardEvent("keydown", {key: key, metaKey: true, shiftKey: !!shift, bubbles: true})) };
+  var mac = /Mac/.test(navigator.platform); // the app's shortcut modifier is Cmd on macOS and Ctrl elsewhere
+  var press = function (key, shift) { window.dispatchEvent(new KeyboardEvent("keydown", {key: key, metaKey: mac, ctrlKey: !mac, shiftKey: !!shift, bubbles: true})) };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
   // The scenario: what a person would see at start, then the settings dialog, the palette, and a new console (Monaco and its worker).
   window.__dbviewSelfTest = async function () {
