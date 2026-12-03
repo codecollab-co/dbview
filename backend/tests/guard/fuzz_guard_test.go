@@ -427,12 +427,44 @@ func writeShownIn(stmt string, d domain.Dialect) string {
 			return ""
 		}
 		analyze, dml := false, ""
-		for i, x := range w {
-			if !analyze && x != "ANALYZE" && x != "ANALYSE" && !explainOption[x] {
-				break // something that is not an EXPLAIN option before ANALYZE
+		// EXPLAIN may carry an option list "( ... )" right after the keyword. A list that is empty or never closed, or a
+		// ")" with no "(", is a syntax error on every server, so such a text is not a write ("EXPLAIN)ANALYZE DELETE",
+		// "EXPLAIN(ANALYZE DELETE", "EXPLAIN()ANALYZE DELETE": CI fuzz runs 2026-12-03). With a list, ANALYZE counts only
+		// inside it; what follows the list is the statement.
+		listEnd := 0
+		if len(w) > 1 && w[1] == "(" {
+			listEnd = -1
+			for i, depth := 1, 0; i < len(w); i++ {
+				if w[i] == "(" {
+					depth++
+				} else if w[i] == ")" {
+					if depth--; depth == 0 {
+						listEnd = i
+						break
+					}
+				}
 			}
-			analyze = analyze || x == "ANALYZE" || x == "ANALYSE"
-			if dmlWords[x] && (!my || !isFunc(i)) && (i == 0 || w[i-1] != "AS") {
+			if listEnd < 3 {
+				return "" // never closed, or empty
+			}
+			for i := 2; i < listEnd; i++ {
+				analyze = analyze || ((w[i] == "ANALYZE" || w[i] == "ANALYSE") && w[i-1] != "=")
+			}
+		}
+		for i, x := range w {
+			if i == 0 {
+				continue // EXPLAIN itself
+			}
+			if listEnd == 0 {
+				if (x == ")" || x == "(" || x == "," || (x == "=" && w[i-1] != "FORMAT")) && !analyze {
+					break // punctuation before ANALYZE: not valid ("EXPLAIN,ANALYZE DELETE"); only FORMAT=... has a "="
+				}
+				if !analyze && x != "ANALYZE" && x != "ANALYSE" && !explainOption[x] {
+					break // something that is not an EXPLAIN option before ANALYZE
+				}
+				analyze = analyze || ((x == "ANALYZE" || x == "ANALYSE") && w[i-1] != "=") // after "=" it is a value (FORMAT=...)
+			}
+			if dmlWords[x] && i > listEnd && (!my || !isFunc(i)) && (i == 0 || w[i-1] != "AS") {
 				dml = x
 			}
 		}
