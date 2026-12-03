@@ -72,8 +72,12 @@ jobs:
           docker exec "$pg" psql -U postgres -d appdb -c "ALTER SYSTEM SET max_connections = 300"
           docker restart "$pg"
           until docker exec "$pg" pg_isready -U postgres -d appdb; do sleep 1; done
+      # The stress and bridge tests measure timing (cancel, kill, restart) and fail on a loaded 2-core runner when other packages
+      # run beside them, so they run alone, one package at a time, after everything else.
       - name: tests with the race detector
-        run: go test -race -count=1 -timeout 20m ./...
+        run: go test -race -count=1 -timeout 20m $(go list ./... | grep -v -E '/tests/(stress|jdbc)$')
+      - name: timing-sensitive tests, one at a time
+        run: go test -race -count=1 -p 1 -timeout 15m ./tests/stress ./tests/jdbc
 
   guard-fuzz:
     name: guard fuzz (short)
