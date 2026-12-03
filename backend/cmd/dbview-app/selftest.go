@@ -84,6 +84,8 @@ const selfTestJS = `window.__dbviewSelfTest && window.__dbviewSelfTest()`
 
 // selfTest reports whether DBVIEW_SELFTEST is set. The self-test never shows a window and never takes focus or a Dock icon,
 // so it can run on a machine somebody is working on.
+// DBVIEW_SELFTEST=visible keeps the window shown: WebKitGTK gives a hidden window a 0x0 page, so the Linux CI run (an invisible
+// Xvfb screen) needs it to see the settings dialog.
 func selfTest() bool { return os.Getenv("DBVIEW_SELFTEST") != "" }
 
 func activationPolicy() application.ActivationPolicy {

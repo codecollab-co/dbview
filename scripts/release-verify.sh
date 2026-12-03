@@ -37,7 +37,7 @@ if [ "$MODE" = cli ]; then
 else
   say "#### Desktop app \`$(basename "$BIN")\` hidden self-test"
   # The self-test lasts about 30 s; 120 s covers a slow runner.
-  DBVIEW_SELFTEST=1 tmo 120 "$BIN" >"$WORK/stdout.txt" 2>&1
+  DBVIEW_SELFTEST=${DBVIEW_SELFTEST:-1} tmo 120 "$BIN" >"$WORK/stdout.txt" 2>&1
   code=$?
   LOG=$WORK/home/logs/dbview.log
   inlog() { grep -Eq -- "$1" "$LOG"; }

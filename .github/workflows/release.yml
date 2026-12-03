@@ -222,6 +222,7 @@ jobs:
           WEBKIT_DISABLE_DMABUF_RENDERER: "1"
           LIBGL_ALWAYS_SOFTWARE: "1"
           GTK_A11Y: none
+          DBVIEW_SELFTEST: visible # the window is shown on the invisible Xvfb screen: a hidden WebKitGTK window has a 0x0 page
         run: |
           name=DBView-$VERSION-linux-${{ matrix.arch }}
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" scripts/release-verify.sh app "$PWD/dist/$name/dbview-app" "$VERSION"

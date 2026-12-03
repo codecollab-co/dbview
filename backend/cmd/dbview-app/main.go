@@ -117,7 +117,7 @@ func run() error {
 		}
 	}()
 
-	win = wails.Window.NewWithOptions(application.WebviewWindowOptions{Title: "DBView", Width: 1280, Height: 800, URL: "/", Hidden: selfTest()})
+	win = wails.Window.NewWithOptions(application.WebviewWindowOptions{Title: "DBView", Width: 1280, Height: 800, URL: "/", Hidden: selfTest() && os.Getenv("DBVIEW_SELFTEST") != "visible"})
 	sh.wails, sh.win = wails, win
 	sh.install()
 	var runtimeReady atomic.Bool
