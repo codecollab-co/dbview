@@ -2,7 +2,7 @@ DBView {{VERSION}}: a desktop database client for PostgreSQL, MySQL, MariaDB, SQ
 
 ## Status
 
-DBView was developed and tested on macOS. The Windows and Linux builds compile and pass the checks listed in the job summary of [the build that made this release]({{RUN_URL}}): the command line tool runs and answers a SQLite query, and the desktop app starts in a hidden self-test on a CI runner, renders its UI and shuts down cleanly. They have not been tried by hand on a real Windows or Linux machine yet, so expect rough edges there.
+DBView was developed and tested on macOS. The Windows and Linux builds compile and pass the checks listed in the job summary of [the build that made this release]({{RUN_URL}}): the command line tool runs and answers a SQLite query, and the desktop app starts in a self-test on a CI runner (a hidden window; on Linux a window on a virtual display), renders its UI, opens Settings and an SQL console, and shuts down cleanly. They have not been tried by hand on a real Windows or Linux machine yet, so expect rough edges there.
 
 Known limits:
 - On SQL Server and Oracle the read-only fence is the SQL guard only (there is no session-level read-only switch to back it up). On the other databases the server enforces it as well.
