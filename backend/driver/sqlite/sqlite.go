@@ -32,6 +32,20 @@ type Driver struct{}
 // busyTimeoutMs is how long a statement waits for another process's lock.
 const busyTimeoutMs = 5000
 
+// fileURI builds the file: URI SQLite opens. A Windows path (C:\dir\f.db, \\server\share\f.db) needs forward slashes and,
+// with a drive letter, a leading slash (file:///C:/dir/f.db); SQLite reads anything else as a URI authority and fails.
+func fileURI(path, mode string) string {
+	p := path
+	switch {
+	case len(p) >= 2 && p[1] == ':' && (p[0] >= 'A' && p[0] <= 'Z' || p[0] >= 'a' && p[0] <= 'z'):
+		p = "/" + strings.ReplaceAll(p, `\`, "/")
+	case strings.HasPrefix(p, `\\`):
+		p = strings.ReplaceAll(p, `\`, "/")
+	}
+	u := url.URL{Scheme: "file", Path: p, RawQuery: "mode=" + mode}
+	return u.String()
+}
+
 // Open opens the file named by cfg.Database.
 func (Driver) Open(ctx context.Context, cfg driver.OpenConfig) (driver.Session, error) {
 	path := cfg.Database
@@ -51,8 +65,7 @@ func (Driver) Open(ctx context.Context, cfg driver.OpenConfig) (driver.Session, 
 	if cfg.ReadOnly {
 		mode = "ro"
 	}
-	u := url.URL{Scheme: "file", Path: path, RawQuery: "mode=" + mode}
-	db, err := sql.Open("sqlite", u.String())
+	db, err := sql.Open("sqlite", fileURI(path, mode))
 	if err != nil {
 		return nil, errs.Wrap(errs.ConnFailed, "The database file cannot be opened.", err).WithDetail(path)
 	}
