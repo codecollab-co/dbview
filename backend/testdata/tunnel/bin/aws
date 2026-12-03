@@ -1,0 +1,25 @@
+#!/bin/sh
+. "$(dirname "$0")/lib.sh"
+record aws "$@"
+case "$1 $2" in
+  "sts get-caller-identity")
+    case "$(mode aws)" in
+      expired) echo "Error when retrieving token from sso: Token has expired and refresh failed" >&2; exit 255;;
+      nocreds) echo "Unable to locate credentials. You can configure credentials by running \"aws configure\"." >&2; exit 253;;
+    esac
+    echo '{"UserId":"AIDAFAKE","Account":"000000000000","Arn":"arn:aws:iam::000000000000:user/fake"}';;
+  "ssm start-session")
+    port=$(echo "$*" | sed -n 's/.*"localPortNumber":\["\([0-9]*\)"\].*/\1/p')
+    case "$(mode aws)" in
+      noplugin) echo "SessionManagerPlugin is not found. Please refer to SessionManager documentation here: http://docs.aws.amazon.com/console/systems-manager/session-manager-plugin-not-found" >&2; exit 255;;
+      badregion) echo 'Could not connect to the endpoint URL: "https://ssm.xx-nowhere-1.amazonaws.com/"' >&2; exit 255;;
+    esac
+    echo "Starting session with SessionId: fake-0123"
+    echo "connecting with token=SECRETVALUE123"
+    echo "Port $port opened for sessionId fake-0123."
+    serve aws "$port" "Waiting for connections...";;
+  "rds generate-db-auth-token")
+    case "$(mode aws)" in expired) echo "Error when retrieving token from sso: Token has expired and refresh failed" >&2; exit 255;; esac
+    echo "fake-db.example:5432/?Action=connect&DBUser=app&X-Amz-Signature=cafe0123";;
+  *) echo "fake aws: unexpected: $*" >&2; exit 2;;
+esac

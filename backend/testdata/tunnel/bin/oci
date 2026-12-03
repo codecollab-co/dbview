@@ -1,0 +1,10 @@
+#!/bin/sh
+. "$(dirname "$0")/lib.sh"
+record oci "$@"
+case "$1 $2 $3" in
+  "iam region list") [ "$(mode oci)" = noconfig ] && { echo "ERROR: ConfigFileNotFound: The config file at ~/.oci/config is invalid" >&2; exit 1; }; echo '{"data":[]}';;
+  "bastion session create-port-forwarding") echo '{"data":{"id":"ocid1.bastionsession.oc1..fake","lifecycle-state":"CREATING"}}';;
+  "bastion session get") echo '{"data":{"id":"ocid1.bastionsession.oc1..fake","lifecycle-state":"ACTIVE"}}';;
+  "bastion session delete") echo '{}';;
+  *) echo "fake oci: unexpected: $*" >&2; exit 2;;
+esac

@@ -1,0 +1,16 @@
+#!/bin/sh
+. "$(dirname "$0")/lib.sh"
+record az "$@"
+case "$1 $2" in
+  "account show")
+    [ "$(mode az)" = notsignedin ] && { echo "ERROR: Please run 'az login' to setup account." >&2; exit 1; }
+    exit 0;;
+  "account get-access-token")
+    [ "$(mode az)" = notsignedin ] && { echo "ERROR: Please run 'az login' to setup account." >&2; exit 1; }
+    echo "eyJfake.entra.token";;
+  "network bastion")
+    port=$(echo "$*" | sed -n 's/.*--port \([0-9]*\).*/\1/p')
+    echo "Opening tunnel on port: $port"
+    serve az "$port" "Tunnel is ready, connect on port $port";;
+  *) echo "fake az: unexpected: $*" >&2; exit 2;;
+esac

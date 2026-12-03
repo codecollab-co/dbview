@@ -1,0 +1,6 @@
+#!/bin/sh
+. "$(dirname "$0")/lib.sh"
+record cloud-sql-proxy "$@"
+port=$(echo "$*" | sed -n 's/.*--port \([0-9]*\).*/\1/p')
+[ "$(mode cloud-sql-proxy)" = nocreds ] && { echo "failed to get default credentials: could not find default credentials. See https://cloud.google.com/docs/authentication/external/set-up-adc" >&2; exit 1; }
+serve cloud-sql-proxy "$port" "The proxy has started successfully and is ready for new connections!"

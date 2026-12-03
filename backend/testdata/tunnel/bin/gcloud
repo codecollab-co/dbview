@@ -1,0 +1,11 @@
+#!/bin/sh
+. "$(dirname "$0")/lib.sh"
+record gcloud "$@"
+case "$1 $2" in
+  "auth list") [ "$(mode gcloud)" = notsignedin ] || echo "someone@example.test";;
+  "compute start-iap-tunnel")
+    port=$(echo "$*" | sed -n 's/.*--local-host-port=127.0.0.1:\([0-9]*\).*/\1/p')
+    echo "Testing if tunnel connection works."
+    serve gcloud "$port" "Listening on port [$port].";;
+  *) echo "fake gcloud: unexpected: $*" >&2; exit 2;;
+esac

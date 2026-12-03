@@ -1,5 +1,6 @@
 # build output
 bin/
+!backend/testdata/tunnel/bin/
 dist/
 frontend/dist/
 backend/cmd/dbview-app/web/*
